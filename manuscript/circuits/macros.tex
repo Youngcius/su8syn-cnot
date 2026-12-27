@@ -1,0 +1,6 @@
+% Shared by the circuit figures. Time runs from left to right.
+% \mux{d}: an open square that selects the gate below (u: above) by the value of its wire, as a multiplexor does.
+\tikzset{muxnode/.style={draw,fill=white,shape=rectangle,minimum size=0.16cm,inner sep=0pt},
+  circuitgroup/.style={dashed,rounded corners=2pt,inner xsep=1pt,inner ysep=2pt,draw=blue!50!black}}
+\NewExpandableDocumentCommand{\mux}{m}{|[muxnode]| {}\wire[#1]{q}}
+\newcommand{\grouplabel}[1]{\textcolor{blue!50!black}{#1}}

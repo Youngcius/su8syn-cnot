@@ -1,0 +1,1396 @@
+\documentclass[aps,pra,twocolumn,superscriptaddress,floatfix,longbibliography]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[varqu,scaled=0.98]{zi4}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[caption=false]{subfig}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+% RevTeX needs a power of two as the type of a float; algorithm2e sets 10.
+\makeatletter\def\ftype@algocf{8}\makeatother
+
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{cleveref}
+% \Cref to a line of an algorithm: algorithm2e does not tell the kernel which counter a line uses.
+\makeatletter\AddToHook{cmd/nl/after}{\gdef\@currentcounter{AlgoLine}}\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\PU}{\mathrm{PU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Pol}{\operatorname{pol}}
+\newcommand{\deggg}{\deg_2}
+
+\definecolor{codeback}{HTML}{F5F6F8}
+\definecolor{coderule}{HTML}{9AA7B8}
+\definecolor{codekeyword}{HTML}{0B4F9E}
+\definecolor{codebuiltin}{HTML}{7A3E9D}
+\definecolor{codestring}{HTML}{A33A1F}
+\definecolor{codecomment}{HTML}{4F7A4F}
+\lstdefinestyle{python}{language=Python,basicstyle=\ttfamily\fontsize{6.8}{8.6}\selectfont,
+  keywordstyle=\color{codekeyword}\bfseries,keywordstyle=[2]\color{codebuiltin},stringstyle=\color{codestring},
+  commentstyle=\color{codecomment},showstringspaces=false,upquote=true,
+  morekeywords=[2]{enumerate,index,int,len,list,print,range,sorted,tuple,ArithmeticError},
+  deletekeywords={enumerate,int,len,list,print,range,sorted,tuple},
+  numbers=left,numberstyle=\fontsize{5}{6}\selectfont\color{black!50},numbersep=5pt,
+  backgroundcolor=\color{codeback},frame=leftline,framerule=1.2pt,rulecolor=\color{coderule},
+  framexleftmargin=13pt,framesep=2pt,xleftmargin=16.2pt,framextopmargin=3pt,framexbottommargin=3pt,
+  columns=fullflexible,keepspaces=true,breaklines=true,breakindent=3em,aboveskip=\medskipamount}
+
+\input{circuits/macros}
+
+\begin{document}
+
+\title{Constructive synthesis of three-qubit unitaries with sixteen CNOTs \\ and universality of fourteen-CNOT circuits}
+
+\author{Zhaohui Yang}
+\email{zhaohui@ucsb.edu}
+\author{Ruiyun Zhang}
+\affiliation{Department of Electronic and Computer Engineering, \href{https://ror.org/00q4vv597}{The Hong Kong University of Science and Technology}, Hong Kong}
+\author{Yingjian Liu}
+\affiliation{Instituut-Lorentz for Theoretical Physics, \href{https://ror.org/027bh9e22}{Leiden University}, 2300 RA Leiden, The Netherlands}
+\author{Yuan Xie}
+\affiliation{Department of Electronic and Computer Engineering, \href{https://ror.org/00q4vv597}{The Hong Kong University of Science and Technology}, Hong Kong}
+
+\date{December 25, 2026}
+
+\begin{abstract}
+We give a method that computes a circuit of at most sixteen CNOTs and single-qubit gates for a given three-qubit
+unitary. We prove that the required solution exists for every unitary, and that in exact arithmetic a one-dimensional
+search finds it for almost every unitary. The circuit follows from two spectral conditions on the input and output
+frames of one qubit. We solve them on the curve of frames for which one block of the unitary is singular. There, both
+conditions hold if and only if a root of a cubic polynomial lies on the unit circle. Replacing both frames by the
+orthogonal frames changes the number $N$ of roots inside the circle to $3-N$, so $N$ jumps somewhere on the curve, and
+bisection finds the jump. The remaining block-diagonal gate takes eight CNOTs in closed form. No circuit angles are
+fitted to the target. For Haar-random targets, the median time is $0.02$~s. Across all 15{,}619 test targets,
+including those close to Toffoli, Fredkin, and the identity, the program returned at most sixteen CNOTs with entry
+errors below $2{\times}10^{-12}$. The optimal worst-case count is fourteen, as Dong and Fan first proved for two
+patterns of CNOTs. By dividing out the single-qubit gates, we derive the universality of a pattern from the mod-two
+degree of a map between manifolds of dimension 54. For the pattern that alternates between the two pairs of neighbors
+on a line, a 55-line program in integer arithmetic evaluates it. We also prove that a pattern of fourteen CNOTs
+reaches every three-qubit unitary whenever no two consecutive CNOTs act on the same pair of qubits. There are 24{,}576
+such patterns. For the alternating pattern, we find angles by a numerical search, and a contraction argument evaluated
+with 55 digits shows that an exact solution lies within $1.1{\times}10^{-11}$ of the computed angles for each of 200
+Haar-random targets. Code and certificates accompany the paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+How many CNOTs are needed in the worst case to implement any three-qubit unitary exactly, when arbitrary single-qubit
+gates are free and no ancillas or measurements are used? For two qubits, the answer is three
+\cite{vidal2004universal,shende2004minimal}. For three qubits, a parameter count gives the lower bound of fourteen
+\cite{shende2004minimal}. A circuit with $k$ CNOTs has at most $4k+9$ effective parameters, fewer than the 63
+parameters of $\PU(8)$ when $k\le13$. Dong and Fan \cite{dong2026exact} first proved that fourteen suffice, settling
+the question posed in Refs.~\cite{qiqcop,physicscommons3515}. Their proof shows that suitable angles exist, but it
+gives no practical method to compute them for a given unitary.
+
+Constructive methods need more CNOTs. The quantum Shannon decomposition takes twenty \cite{shende2006synthesis}, and
+the block-ZXZ decomposition takes nineteen \cite{krol2024beyond}. Kang and Oh obtain seventeen up to a permutation and
+a diagonal \cite{kang2026quantum}. To our knowledge, the lowest count achieved by a constructive method is seventeen,
+by the program Qcircuits \cite{tahir2026qcircuits}, which uses matrix factorizations and one-variable searches. It
+succeeded on all 5619 targets on which we ran it (\Cref{sec:numerics}). Numerical optimization reaches lower counts.
+Ashhab \emph{et al.}\ \cite{ashhab2022numerical,ashhab2024quantum}, Wierichs \emph{et al.}\
+\cite{wierichs2025unitary}, and Gomathi and Meiburg \cite{gomathi2026gradient} find circuits with fourteen CNOT or
+controlled-$Z$ (CZ) gates for three-qubit unitaries by fitting all circuit angles to the target.
+
+In \Cref{sec:sixteen}, we give a constructive method with sixteen CNOTs for every three-qubit unitary. We single out
+one qubit as the pivot, choose input and output frames for it, and split the unitary into two outer multiplexors and a
+block-diagonal gate. The outer multiplexors simplify so that sixteen CNOTs suffice if two operators determined by the
+frames have paired spectra. This reduction is due to Yu and Qian \cite{yu2026sixteen}, who proved by a topological
+argument that suitable frames exist for every unitary. To compute the frames as well, we restrict to the curve of
+frames for which one block of the unitary is singular. On that curve, both spectral conditions hold if and only if one
+of the three roots of a cubic polynomial lies on the unit circle. Replacing both frames by the orthogonal frames
+changes the number $N$ of roots inside the circle to $3-N$. Since three is odd and the curve is connected for almost
+every unitary, $N$ must jump along the curve, and a jump gives a solution. The remaining unitaries follow by
+compactness (\Cref{thm:sixteen}). By \Cref{prop:search}, bisecting this integer along an explicit path succeeds for
+almost every unitary in exact arithmetic. The remaining block-diagonal gate has a closed-form circuit with eight CNOTs
+by \Cref{prop:eight}, where closed form means standard matrix factorizations and linear equations. The same circuit
+applies to every gate that is block diagonal in suitable pivot frames, including Toffoli and Fredkin. Combining these
+steps, \Cref{alg:sixteen} lowers the count of constructive synthesis from seventeen to sixteen, within a factor of two
+in time for random targets. Because rounding errors are not covered by the theorems, we check every circuit against
+its target, and we tested the program on thousands of targets close to the gates that are most difficult for it.
+\Cref{app:fifteen} outlines a variant with fifteen CNOTs, for which we have no proof that a solution always exists.
+
+This approach differs from numerical synthesis as in the works cited above or in QSearch \cite{davis2020towards}, LEAP
+\cite{smith2023leap}, and BQSKit \cite{bqskit}. Those methods fit all circuit angles by minimizing the distance between
+the circuit and the target, and some of them also search for the pattern of two-qubit gates. By contrast,
+\Cref{alg:sixteen} builds a circuit of a given pattern and does not minimize a distance to the target $U$. Its unknowns
+are the pivot frames, and its two equations are conditions on the spectra of two $4\times4$ matrices. Once those
+equations are solved, matrix factorizations determine all circuit angles. For the gates of \Cref{sec:controlled}, no
+spectral equations need to be solved.
+
+In \Cref{sec:fourteen}, we turn to the optimal count. Dong and Fan treat two chronological lists of fourteen CNOTs,
+one that alternates between the two pairs of neighbors on a line and one that cycles through all three pairs. They
+compute the mod-two degree of a map from a manifold of dimension 63, with one dimension for each rotation angle, by a
+recurrence over $\F_{64}$. We use the same invariant and the same kind of fixed-point argument on a smaller space. We
+divide out the single-qubit gates at the input and remove two surplus parameters, so the domain has dimension 54 and
+is built in fourteen steps, one for each CNOT. The recurrence then has at most 13{,}440 states, a factor of $6^3$
+fewer than a recurrence that retains the single-qubit gates. For the alternating list, the complete program has 55
+lines, uses only integer arithmetic with no libraries, runs in about a second, and is printed in \Cref{app:listing}.
+
+The small recurrence makes it possible to treat many lists at once. \Cref{thm:lists} states that a list of fourteen
+CNOTs reaches every three-qubit unitary whenever no two consecutive CNOTs act on the same pair of qubits. There are
+24{,}576 such lists. The two lists of Dong and Fan are among them, and these two are the three-qubit cases at the lower
+bound of a conjecture by Madden and Simonetto \cite{madden2022best}. For arbitrary two-qubit gates in place of CNOTs,
+Guo, Dai, and Chen \cite{guo2026seven} prove that a fixed architecture on three qubits is universal if and only if at
+least seven gates remain after consecutive gates on the same pair are merged.
+
+These proofs take no target as input and yield no angles. In \Cref{sec:search}, we find all 65 angles for the
+alternating list by a numerical search and then show that an exact solution lies nearby, provided that the Jacobian
+has full rank. The search and the constructive algorithm complement each other. The search uses two fewer CNOTs, all
+between neighbors on a line, and is about as fast for random targets. The constructive algorithm remains fast near the
+identity and other structured gates, where the search takes seconds to minutes, and it needs at most eight CNOTs for
+the gates of \Cref{sec:controlled}.
+
+Throughout, matrices act on $\C^2\otimes\C^2\otimes\C^2$ with wire $a$ as the first tensor factor. In the code and in
+\Cref{tab:special}, wires $a,b,c$ are the qubits $0,1,2$. Products are in matrix order, so the rightmost factor acts
+first. In circuit diagrams, time runs from left to right. The Pauli matrices are $X,Y,Z$, with $X_j$ denoting $X$ on
+wire $j$, and $H$ is the Hadamard gate. For the group of local $\SU(2)$ gates and the scalar $d$th roots of unity, we
+write
+\begin{equation}
+K=\{u_a\otimes u_b\otimes u_c: u_j\in\SU(2)\},\qquad \mu_d=\{\zeta I_8:\zeta^d=1\}.
+\end{equation}
+
+\section{Sixteen CNOTs for every three-qubit unitary}
+\label{sec:sixteen}
+
+To synthesize a three-qubit unitary $U\in\U(8)$ with sixteen CNOTs, we single out one qubit as the pivot $p$. In this
+section the tensor factors are permuted so that $p$ comes first, and $b$ and $c$ denote the other two qubits. We write
+$H_p=H\otimes I_4$, $Z(t)=e^{itZ}$ on the pivot, and $D(t)=e^{itZ\otimes Z}$ on $b,c$. The gates $N_b$ and $N_c$ denote
+CNOTs onto the pivot controlled by $b$ and $c$, respectively. In circuit diagrams, an open square on a wire marks a
+multiplexor, meaning that the attached gate depends on the basis state of that wire. \Cref{fig:steps} shows the
+construction in three steps, and \Cref{fig:identities} shows the identities it uses.
+
+\begin{theorem}\label{thm:sixteen}
+For every $U\in\U(8)$ and each choice of the pivot, there is a circuit for $U$ with sixteen CNOTs of the form shown in
+\Cref{fig:template}. Its pivot frames can be chosen such that the block $A$ of \Cref{eq:blocks} is singular.
+\end{theorem}
+
+Fourteen CNOTs already suffice (\Cref{thm:fourteen}), but circuits with fourteen CNOTs have so far been found only by
+fitting their angles. The circuit of \Cref{thm:sixteen} follows from matrix factorizations once the frames are known. We
+first derive the circuit from two conditions on the pivot frames, including a closed form for its block-diagonal
+gate. We then show that both conditions can be met. A solution lies on an algebraic curve, where the jump of an integer
+reveals it, so the proof also gives a method to find the frames.
+
+\begin{figure*}[t]
+\centering
+\subfloat[\label{fig:csd}]{\input{circuits/step1}}
+\hfil
+\subfloat[\label{fig:demuxed}]{\input{circuits/step2}}
+\par\medskip
+\subfloat[\label{fig:template}]{\resizebox{\textwidth}{!}{\input{circuits/step3}}}
+\caption{The construction of a sixteen-CNOT circuit for $U$, with the pivot $p$ on top. The gates $z$ are rotations
+about $Z$ with different angles. (a)~The pivot frames and the cosine-sine decomposition of \Cref{eq:csd}. (b)~If the
+relative operators $V$ and $W$ have paired spectra, each outer multiplexor becomes a two-qubit gate and two CNOTs onto
+the pivot, \Cref{eq:factored}. Its second two-qubit gate is absorbed into $\mathcal K$. (c)~Rotations $D$ are moved
+from the outer two-qubit gates into $\mathcal K$, which leaves $B_r$ and $B_\ell$. The block-diagonal gate then
+becomes three CZ gates and the gates $G_0,\dots,G_3$ of \Cref{prop:eight}. Here $G_0$ is a single-qubit gate, $G_1$
+takes one CNOT, and $B_r,B_\ell,G_2,G_3$ take two CNOTs each.}
+\label{fig:steps}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\subfloat[\label{fig:demux}]{\input{circuits/demux}}
+\par\medskip
+\subfloat[\label{fig:outer}]{\input{circuits/outer}}
+\par\medskip
+\subfloat[\label{fig:middle}]{\input{circuits/middle}}
+\par\medskip
+\subfloat[\label{fig:pass}]{\input{circuits/pass}}
+\par\medskip
+\subfloat[\label{fig:block}]{\input{circuits/block}}
+\caption{Circuit identities behind \Cref{fig:steps}. (a)~Demultiplexing, \Cref{eq:demux}. (b)~An outer
+multiplexor next to a Hadamard gate, \Cref{eq:outer}. The correction $P$ is two CZ gates, which are absorbed into
+$\mathcal K$ at no cost. (c)~A block-diagonal gate with eight CNOTs, \Cref{prop:eight}. (d)~A rotation
+$D(t)=e^{itZ\otimes Z}$ taken out of a two-qubit gate $T$ commutes with every CNOT onto the pivot and joins the next
+two-qubit gate $T'$. (e)~A two-qubit gate with two CNOTs, for single-qubit gates $u,v,u',v'$.}
+\label{fig:identities}
+\end{figure}
+
+\subsection{Pivot frames and the cosine-sine decomposition}
+
+We first choose input and output frames on the pivot, given by single-qubit gates $f_x$ and $f_y$ with first column $x$
+and first row $y$, respectively. They transform $U$ into
+\begin{equation}\label{eq:blocks}
+U'=(f_y\otimes I_4)\,U\,(f_x\otimes I_4)=\begin{pmatrix}A&B\\C&D\end{pmatrix}.
+\end{equation}
+We complete the unit vectors $x=(x_1,x_2)$ and $y=(y_1,y_2)$ to matrices in $\SU(2)$ by taking the second column
+$x^\perp=(-\bar x_2,\bar x_1)$ and the second row $y^\perp=(-\bar y_2,\bar y_1)$. Only the lines spanned by $x$ and $y$
+in $\C P^1$ will matter, because a phase on $x$ or $y$ multiplies the operators $V$ and $W$ below by scalars. The
+frames thus have four real parameters. Applying the cosine-sine decomposition \cite{paige1994history} to $U'$ gives
+\begin{equation}\label{eq:csd}
+U'=\diag(L_0,L_1)\,H_pMH_p\,\diag(R_0,R_1),
+\end{equation}
+where $M=\diag(Q+iS,Q-iS)$, the blocks $L_s,R_s$ are unitary, and $Q,S$ are nonnegative diagonal matrices with
+$Q^2+S^2=I_4$. Indeed, $H_pMH_p=\begin{psmallmatrix}Q&iS\\iS&Q\end{psmallmatrix}$. To analyze the two outer
+multiplexors $\diag(L_0,L_1)$ and $\diag(R_0,R_1)$, we define the relative operators
+\begin{equation}\label{eq:relative}
+V=L_0L_1^\dagger,\qquad W=R_0^\dagger R_1 .
+\end{equation}
+We say that $T\in\U(4)$ has a \emph{paired spectrum} if its eigenvalues have the form
+$e^{i\varphi}\{e^{\pm iu},e^{\pm iv}\}$. When both $V$ and $W$ have paired spectra, the outer multiplexors reduce to
+two CNOTs onto the pivot each, together with two-qubit gates on $b,c$. This reduction, including the next two lemmas and
+the count of \Cref{eq:count}, is due to Yu and Qian \cite{yu2026sixteen}. We include short proofs of the lemmas.
+
+\begin{lemma}\label{lem:paired}
+A unitary $T\in\U(4)$ has a paired spectrum if and only if $(\tr T)^2/\sqrt{\det T}$ is real.
+\end{lemma}
+
+\begin{proof}
+A paired spectrum gives $\tr T=2e^{i\varphi}(\cos u+\cos v)$ and $\sqrt{\det T}=\pm e^{2i\varphi}$. Conversely,
+dividing $T$ by a fourth root of its determinant yields a matrix in $\SU(4)$ whose trace is real or purely imaginary.
+In the latter case we multiply it by $i$, which keeps the determinant equal to one. The characteristic polynomial
+$\lambda^4-a\lambda^3+b\lambda^2-\bar a\lambda+1$ is now real, because $b$ is always real when the determinant is one.
+The eigenvalues other than $\pm1$ thus form conjugate pairs. Each conjugate pair has product one, and so does the full
+spectrum, so $-1$ and therefore $1$ have even multiplicity.
+\end{proof}
+
+\subsection{The outer multiplexors}
+
+We first demultiplex a general block-diagonal gate and then simplify it next to $H_p$ when its relative operator has a
+paired spectrum.
+
+\begin{lemma}\label{lem:outer}
+Let $T_0,T_1\in\U(4)$ and let $T_0T_1^\dagger=E\Delta^2E^\dagger$ with $\Delta$ diagonal unitary. Then
+\begin{equation}\label{eq:demux}
+\diag(T_0,T_1)=(I_2\otimes E)\,\diag(\Delta,\Delta^\dagger)\,(I_2\otimes F)
+\end{equation}
+with $F=\Delta E^\dagger T_1$. If $T_0T_1^\dagger$ has a paired spectrum $e^{2i\phi}\{e^{\pm iu},e^{\pm iv}\}$, the
+columns of $E$ can be ordered by the bits $b,c$ and the square roots chosen such that
+$\Delta_{bc}=\exp i(\phi+(-1)^bq+(-1)^{b+c}r)$ with $q=(u+v)/4$ and $r=(u-v)/4$. Then
+\begin{equation}\label{eq:outer}
+\diag(\Delta,\Delta^\dagger)H_p=JH_pP,
+\end{equation}
+where $J=Z(\phi)N_bZ(q)N_cZ(r)$ and $P=\diag(I_4,Z\otimes Z)$.
+\end{lemma}
+
+\begin{proof}
+\Cref{eq:demux} is verified blockwise. On the basis sector $bc$, commuting the two CNOT flips to the right turns $J$
+into $Z(\phi+(-1)^bq+(-1)^{b+c}r)X^{b+c}$, while $P$ acts on the pivot as $Z^{b+c}$. Because $XH=HZ$, the right side of
+\Cref{eq:outer} acts as $Z(\phi+(-1)^bq+(-1)^{b+c}r)H$ on this sector, matching the left side.
+\end{proof}
+
+We apply \Cref{lem:outer} to $\diag(L_0,L_1)H_p$ and, via the adjoint, to $H_p\diag(R_0,R_1)$. If $V$ and $W$ have
+paired spectra, \Cref{eq:csd} becomes
+\begin{equation}\label{eq:factored}
+\begin{aligned}
+U'&=(I_2\otimes E_\ell)\,J_\ell H_p\,\mathcal K\,H_pJ_r^\dagger\,(I_2\otimes E_r^\dagger),\\
+\mathcal K&=P(I_2\otimes F_\ell)M(I_2\otimes F_r^\dagger)P,
+\end{aligned}
+\end{equation}
+where each of $J_\ell$ and $J_r^\dagger$ costs two CNOTs and $\mathcal K=\diag(\mathcal K_0,\mathcal K_1)$ is block
+diagonal on the pivot.
+
+\subsection{Two-qubit gates}
+
+To reduce the outer two-qubit gates $E_\ell$ and $E_r^\dagger$ to two CNOTs each, and to construct the block-diagonal
+gate $\mathcal K$ below, we use a criterion for two-qubit gates that take at most two CNOTs. For $T\in\U(4)$ normalized
+by a scalar to $\det T=1$, we define
+\begin{equation}
+\tau(T)=\tr(TJ_0T^{\mathsf T}J_0),\qquad J_0=Y\otimes Y,
+\end{equation}
+which is determined up to sign. Then $T$ takes at most two CNOTs if and only if $\tau(T)$ is real
+\cite[Proposition~III.3]{shende2004recognizing}. In that case, $T$ equals $e^{i(\alpha X\otimes X+\beta Z\otimes Z)}$
+up to single-qubit gates and is realized by the circuit of \Cref{fig:block} with two CNOTs, even if fewer would
+suffice. Since $\tau(T^\dagger)=\overline{\tau(T)}$, the adjoint takes as many CNOTs as $T$. Any two-qubit gate can be
+reduced to at most two CNOTs by multiplying it by a suitable diagonal rotation $D(t)$.
+
+\begin{lemma}\label{lem:extract}
+For $T\in\SU(4)$ let $\widetilde T=TJ_0T^{\mathsf T}J_0$. Then
+$\tau(D(t)T)=\cos2t\,\tr\widetilde T+i\sin2t\,\tr(Z\otimes Z\,\widetilde T)$, and $D(t)T$ takes at most two CNOTs for
+$t=\tfrac12\operatorname{atan2}(-\operatorname{Im}\tr\widetilde T,\operatorname{Re}\tr(Z\otimes Z\,\widetilde T))$.
+\end{lemma}
+
+\begin{proof}
+Because $D(t)$ is symmetric and commutes with $J_0$, cyclicity of the trace gives $\tau(D(t)T)=\tr(D(t)^2\widetilde
+T)$, where $D(t)^2=\cos2t\,I+i\sin2t\,Z\otimes Z$. The imaginary part is $\cos2t\operatorname{Im}\tr\widetilde T
++\sin2t\operatorname{Re}\tr(Z\otimes Z\,\widetilde T)$, which vanishes at the stated $t$. If both arguments of
+$\operatorname{atan2}$ are zero, it vanishes for every $t$.
+\end{proof}
+
+\subsection{Block-diagonal gates with eight CNOTs}
+\label{sec:eight}
+
+We next give a closed-form eight-CNOT circuit for any block-diagonal three-qubit gate, which will implement the central
+block $\mathcal K$.
+
+\begin{proposition}\label{prop:eight}
+Let $K_0,K_1\in\U(4)$ and $\Pi=Z\otimes I_2$. There are $G_0,\dots,G_3\in\U(4)$ and a real number $\varphi$ such that
+\begin{equation}\label{eq:eight}
+K_0=G_3G_2G_1G_0,\qquad K_1=e^{i\varphi}\,G_3\Pi G_2\Pi G_1\Pi G_0,
+\end{equation}
+where $G_0$ is a single-qubit gate on $b$, $G_1$ takes one CNOT, and $G_2$ and $G_3$ take two CNOTs each. The gate
+$\diag(K_0,K_1)$ thus has a circuit with eight CNOTs, and its gates follow from $K_0$ and $K_1$ by eigenvalue
+decompositions and linear equations.
+\end{proposition}
+
+The count is $3+0+1+2+2$, because a gate $\Pi$ controlled by the pivot is a CZ gate on $p$ and $b$ (\Cref{fig:middle}).
+Some block-diagonal gates require eight CNOTs \cite{yu2026sixteen}. Circuits with eight CNOTs were known from a
+topological existence proof \cite{yu2026sixteen} and from one-variable searches \cite{tahir2026qcircuits}, though not
+in closed form.
+
+\begin{proof}
+Set $e^{i\varphi}=\det(K_0^\dagger K_1)^{1/4}$ and $T=e^{-i\varphi}K_0^\dagger K_1\in\SU(4)$. With $M_1=G_0$,
+$M_2=G_1G_0$, and $M_3=G_2G_1G_0$, \Cref{eq:eight} is equivalent to $K_0=G_3M_3$ and
+\begin{equation}\label{eq:reflections}
+T=R_3R_2R_1,\qquad R_j=M_j^\dagger\Pi M_j .
+\end{equation}
+We first find three conjugates $R_1,R_2,R_3$ of $\Pi$ whose product is $T$, and then construct the gates.
+
+To construct these conjugates geometrically, we represent $\SU(4)$ by rotations in six real dimensions. The matrices
+$\sigma Y\otimes Y$ and $iY\otimes\sigma Y$ with $\sigma\in\{X,Y,Z\}$ are antisymmetric and span two three-dimensional
+real spaces $E_b$ and $E_c$. The map $\eta\mapsto T\eta T^{\mathsf T}$ is a rotation $\rho(T)$ of $\R^6=E_b\oplus
+E_c$, every rotation arises in this way, and $\rho(T)$ determines $T\in\SU(4)$ up to sign. This is the standard double
+cover of $\mathrm{SO}(6)$ by $\SU(4)$. The eigenvalues of $\rho(T)$ are the pairwise products of the eigenvalues of
+$T$. Single-qubit gates on $b$ and $c$ rotate $E_b$ and $E_c$. The rotation $\rho(\Pi)$ fixes the plane $E_0$ spanned
+by $XY\otimes Y$ and $YY\otimes Y$ in $E_b$ and is $-1$ on its orthogonal complement. Hence $R=\pm g^\dagger\Pi g$
+with $g\in\SU(4)$ if and only if $\rho(R)$ fixes a plane and is $-1$ on its complement. The plane is then
+$\rho(g)^{-1}E_0$, and the sign can be absorbed into $g$ because $(X\otimes I)\Pi(X\otimes I)=-\Pi$.
+
+\emph{The factors.} The three numbers $\operatorname{Im}\tr(T(\sigma\otimes I))$ form a vector in $\R^3$. We take a
+unit vector $\bm n$ orthogonal to it, set $R_1=\bm n\cdot\bm\sigma\otimes I=G_0^\dagger\Pi G_0$, and obtain $G_0$ as a
+gate on $b$. Then $T'=TR_1\in\SU(4)$ has a real trace and, by the proof of \Cref{lem:paired}, the eigenvalues $e^{\pm
+iu},e^{\pm iv}$. Therefore $\rho(T')$ fixes a plane and rotates two further planes $E_1$ and $E_2$, with all three
+planes mutually orthogonal. The spaces $E_1\oplus E_2$ and $E_b$ have dimensions four and three, so they share a unit
+vector $e$. Choose unit vectors in $E_1$ and $E_2$ along the projections of $e$, or any unit vector in that plane if a
+projection vanishes, and let $E'$ be their span, which contains $e$. Let $R_2$ be a conjugate of $\Pi$ that belongs to
+the plane $E'$. It is unique up to its sign. On each of $E_1$ and $E_2$, $\rho(T'R_2)$ is a reflection followed by a
+rotation, which is again a reflection, and it is $-1$ on the plane fixed by $\rho(T')$. Hence $R_3=T'R_2$ is also a
+conjugate of $\Pi$ up to a sign that we absorb. Since $R_j^2=I$, \Cref{eq:reflections} holds.
+
+\emph{The gate $G_1$.} The plane $E'$ is spanned by $e\in E_b$ and a unit vector $a$ orthogonal to $e$. Single-qubit
+gates take $e$ to the first axis of $E_b$ and $a$ to a combination of the second axis of $E_b$ and the third axis of
+$E_c$. The gate $D(\pi/4)$, which takes one CNOT, rotates the third axes of $E_b$ and $E_c$ into each other and fixes
+the other four. It maps $E'$ into $E_b$, and a single-qubit gate then maps it to $E_0$. The product $M_2$ of these
+gates satisfies $R_2=M_2^\dagger\Pi M_2$, where the sign is absorbed as above, and $G_1=M_2G_0^\dagger$ takes one CNOT.
+
+\emph{The gates $G_2$ and $G_3$.} Take any $M_3\in\SU(4)$ satisfying $R_3=M_3^\dagger\Pi M_3$, obtained from the
+eigenvectors of $R_3$. For $w\in\SU(2)$, the gate $\diag(w,I_2)$ commutes with $\Pi$, so $M_3$ can be replaced by
+$\diag(w,I_2)M_3$. This gives
+\begin{equation}\label{eq:spare}
+G_2=\diag(w,I_2)M_3M_2^\dagger,\quad G_3=K_0M_3^\dagger\diag(w,I_2)^\dagger .
+\end{equation}
+We write $w=w_0I+i(w_1X+w_2Y+w_3Z)$. Since the first factor $Y$ of $J_0$ is off-diagonal,
+$\diag(w,I_2)^{\mathsf T}J_0\diag(w,I_2)$ is linear in $w$. Therefore $\operatorname{Im}\tau(G_2)$ and, by the same
+calculation for $G_3^\dagger$, $\operatorname{Im}\tau(G_3)$ are homogeneous linear functions of
+$(w_0,w_1,w_2,w_3)\in\R^4$. Two such functions have a common zero on the unit sphere, and for this $w$ both gates take
+two CNOTs.
+\end{proof}
+
+\subsection{The count}
+
+We now reduce the outer two-qubit gates and count the CNOTs in the resulting circuit. By \Cref{lem:extract}, there is a
+$t_r$ for which $B_r=D(t_r)E_r^\dagger$ takes two CNOTs, and applying the same lemma to the adjoint gives a $t_\ell$
+for which $B_\ell=E_\ell D(t_\ell)$ does as well. The remaining gates $D(-t_r)$ and $D(-t_\ell)$ commute with all CNOTs
+onto the pivot and with all single-qubit gates on the pivot (\Cref{fig:pass}). They are absorbed into $\mathcal K$,
+which remains block diagonal and takes eight CNOTs by \Cref{prop:eight}. Together with the CNOTs of $J_r^\dagger$ and
+$J_\ell$, the total is
+\begin{equation}\label{eq:count}
+2+2+8+2+2=16 .
+\end{equation}
+Nine of these CNOTs act on $b,c$, five on $p,b$, and two on $p,c$. To prove \Cref{thm:sixteen}, it remains to find
+frames for which $V$ and $W$ have paired spectra.
+
+\subsection{Existence of the frames}
+\label{sec:existence}
+
+For some gates, among them Toffoli, no frames with invertible blocks $A$ and $B$ meet both conditions
+(\Cref{prop:obstruction} in \Cref{app:obstruction}). We therefore search among frames for which $A$ is singular. Let
+$\mathcal A$ be the set of all $\xi=(x,y)\in\C P^1\times\C P^1$ with $\det A=0$, and $\mathcal B$ the set with
+$\det B=0$. Since $\det A$ has degree four in $x$ and in $y$, $\mathcal A$ is an algebraic curve with four points above
+a generic $y$. For almost every $U$, a dimension count shows that $\mathcal A$ is smooth and connected, that $A$ has
+rank three on it, and that $\mathcal A\cap\mathcal B$ is finite \cite[Sec.~4]{yu2026sixteen}. Removing these finitely
+many points leaves $\mathcal A^\circ=\mathcal A\setminus\mathcal B$, which remains connected.
+
+\emph{A cubic on the curve.} At a point of $\mathcal A^\circ$, we order the diagonal entries of $Q$ so that the last
+one is zero. All other diagonal entries of $Q$ and all entries of $S$ are positive. The decomposition of \Cref{eq:csd}
+is then unique up to multiplying the last column of $L_0$ and the last row of $R_1$ by $z$ and $\bar z$ with $|z|=1$,
+and up to changes that do not affect $V$ and $W$. We may thus replace \Cref{eq:relative} by
+\begin{equation}\label{eq:circle}
+\begin{aligned}
+V(z)&=L_0\diag(1,1,1,z)L_1^\dagger,\\
+W(z)&=R_0^\dagger\diag(1,1,1,\bar z)R_1 .
+\end{aligned}
+\end{equation}
+Let $a$ be the sum of the first three diagonal entries of $L_1^\dagger L_0$ and $b$ the last one, and let $c$ and $d$
+be the corresponding quantities for $R_1R_0^\dagger$. Then $\tr V(z)=a+bz$ and $\tr W(z)=c+d\bar z$. We fix $\varrho$
+with $\varrho^2=\det U$, choose $\omega$ with $\omega^2=\det W(1)$, and set $\nu=\omega\det(L_0R_0)/\varrho$. Because
+$\det U=\det(L_0L_1R_0R_1)$, we have $\nu^2=\det V(1)$. By \Cref{lem:paired}, $V(z)$ and $W(z)$ have paired spectra if
+and only if
+\begin{equation}\label{eq:FG}
+F=\operatorname{Im}\frac{(a+bz)^2}{\nu\sqrt z}\quad\text{and}\quad
+G=\operatorname{Im}\frac{(c+d\bar z)^2\sqrt z}{\omega}
+\end{equation}
+vanish. On the unit circle, $2z^{3/2}(F+iG)$ equals the cubic polynomial
+\begin{equation}\label{eq:cubic}
+\begin{aligned}
+\mathcal P(z)={}&-i\bigl[z(a+bz)^2\bar\nu-(\bar az+\bar b)^2\nu\bigr]\\
+&+(cz+d)^2\bar\omega-z(\bar c+\bar dz)^2\omega .
+\end{aligned}
+\end{equation}
+Hence the frames $\xi$ admit a decomposition with paired spectra if and only if $\mathcal P$ has a root on the unit
+circle. Let $N(\xi)$ be the number of roots of $\mathcal P$ with $|z|<1$, where a missing leading coefficient counts
+as a root at infinity. Other choices of $L_s$, $R_s$, $\omega$, and the phases of $x$ and $y$ only rotate the roots by
+a common phase and multiply $\mathcal P$ by a constant of modulus one. Therefore $N(\xi)$ is well defined, and it is
+locally constant on $\mathcal A^\circ$ wherever no root lies on the unit circle.
+
+\emph{Orthogonal frames.} To show that $N$ cannot remain constant on $\mathcal A^\circ$, we exchange both frames with
+the orthogonal ones by setting $\sigma(x,y)=(x^\perp,y^\perp)$. This exchange maps the blocks of $U'$ to $D$, $-C$,
+$-B$, and $A$. Since $D=L_1QR_1$, $\sigma$ maps $\mathcal A^\circ$ to itself. At $\sigma(\xi)$, the matrices
+$L_0,L_1,R_0,R_1$ are replaced by $L_1,-L_0,R_1,-R_0$, so $a,b,c,d$ become $-\bar a,-\bar b,-\bar c,-\bar d$, and
+choosing $\bar\omega$ in place of $\omega$ gives $\bar\nu$ in place of $\nu$, because all determinants have modulus
+one. Substituting these into \Cref{eq:cubic} gives
+\begin{equation}\label{eq:reciprocal}
+\mathcal P_{\sigma(\xi)}(z)=-z^3\,\mathcal P_{\xi}(1/z).
+\end{equation}
+The roots are thus replaced by their reciprocals. If none lies on the unit circle, then
+\begin{equation}\label{eq:flip}
+N(\sigma(\xi))=3-N(\xi).
+\end{equation}
+
+\begin{proof}[Proof of \Cref{thm:sixteen}]
+Suppose first that $U$ is one of the generic unitaries described above, and that $\mathcal P$ has no root on the unit
+circle at any point of $\mathcal A^\circ$. Then $N$ is constant on the connected set $\mathcal A^\circ$, so
+\Cref{eq:flip} gives $2N=3$, a contradiction. Hence there are frames with $\det A=0$ and a decomposition for which
+$V$ and $W$ have paired spectra. For general $U$, consider the set of all $(U,x,y,L_0,L_1,R_0,R_1,Q,S)$ that satisfy
+\Cref{eq:csd}, $\det A=0$, and the two conditions of \Cref{lem:paired}. It is closed in a compact space, so its
+projection to $\U(8)$ is compact. This projection contains almost all $U$ and is therefore all of $\U(8)$. The rest of
+the circuit follows as in \Cref{eq:count}.
+\end{proof}
+
+\Cref{fig:roots} shows the roots for one target. At each point of the curve, $N$ is computed from the roots of a single
+cubic.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/roots.pdf}
+\caption{The jump behind \Cref{thm:sixteen} for one Haar-random target. A point of $\mathcal A$ is followed while $y$
+moves on the great-circle arc from a random $y$ to $y^\perp$. The upper panel shows the moduli of the three roots of
+$\mathcal P$, and the lower panel shows how many of them lie inside the unit circle. The number changes from one to
+$3-1=2$. Each of the three jumps gives a circuit with sixteen CNOTs.}
+\label{fig:roots}
+\end{figure}
+
+\subsection{Computing the frames}
+\label{sec:algorithm}
+
+The integer $N$ turns the search for frames into a bisection along a path.
+
+\begin{proposition}\label{prop:search}
+For almost every $U$, almost every unit vector $y$, and almost every affine coordinate $u$ on $\C P^1$, the following
+holds. Let $\xi_1,\dots,\xi_4$ be the points of $\mathcal A$ above $y$.
+\begin{enumerate}
+\item If $N(\xi_1)=\dots=N(\xi_4)$, then $N$ jumps on each of the four paths on $\mathcal A$ above the great-circle arc
+$\cos\theta\,y+\sin\theta\,y^\perp$ with $0\le\theta\le\pi/2$.
+\item If $N(\xi_i)\ne N(\xi_j)$, there is a path on $\mathcal A$ from each of $\xi_i$ and $\xi_j$. The two points move
+above a common point of $\C P^1$, and the difference of their coordinates $u(x)$ goes to zero in a straight line. The
+paths end at the same point of $\mathcal A$. Either this point is a solution, or $N$ jumps on at least one of the paths.
+\end{enumerate}
+At each jump $\mathcal P$ has a root on the unit circle.
+\end{proposition}
+
+\begin{proof}
+The last statement holds because $N$ is locally constant elsewhere. A generic path avoids the finitely many points of
+$\mathcal A\cap\mathcal B$. It also avoids the branch points of $\mathcal A\to\C P^1$, $(x,y)\mapsto y$, so that the
+four paths of case~1 are well defined. In case~1, $N=N(\xi_1)$ at the start of each path and $3-N(\xi_1)$ at its end,
+by \Cref{eq:flip}. In case~2, the pairs of distinct points of $\mathcal A$ above the same $y$ form a compact Riemann
+surface once their limits at the branch points are added. The difference $\delta$ of the coordinates $u(x)$ is a
+meromorphic function on this surface. On the connected component of $(\xi_i,\xi_j)$, $\delta$ is not constant, because
+it has a pole wherever $u=\infty$ at the first point. For almost every $y$, the straight segment from
+$\delta(\xi_i,\xi_j)$ to zero contains no critical value of $\delta$, except possibly zero, so it lifts to a path of
+pairs that ends at a zero of $\delta$. At that zero both points have the same $x$ and $y$, so they coincide at a
+branch point of the curve. For almost every $U$ this point is not in $\mathcal B$. Indeed, $U$ and the frames together
+have real dimension $64+4$, the points in $\mathcal A\cap\mathcal B$ have real codimension four, and a branch point
+imposes the additional complex equation $k_\ell^\dagger Bk_r=0$, where $k_\ell$ and $k_r$ span the left and right
+kernels of $A$, because moving $x$ toward $x^\perp$ changes $A$ by a multiple of $B$. This leaves real dimension
+$62<64$. If the endpoint is not itself a solution, $N$ is constant in a neighborhood of it, so the values of $N$ at
+the two points agree near the end, whereas they differ at the start.
+\end{proof}
+
+The proof applies to almost every $U$ in exact arithmetic, and the exceptions are covered by \Cref{thm:sixteen}, though
+not by \Cref{prop:search}. In practice, \Cref{alg:sixteen} tries Newton's method first. Starting from random frames with
+invertible $A$ and $B$, it solves the two conditions of \Cref{lem:paired}, which are $F=G=0$ at $z=1$, in the four real
+parameters of the frames. This is faster and suffices for
+most targets, but it often fails near Toffoli and similar gates, where the bisection takes over.
+
+\begin{algorithm}[t]
+\small
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\SetKwComment{tcp}{$\triangleright$ }{}
+\SetCommentSty{textrm}
+\SetKwProg{Fn}{}{}{}
+\DontPrintSemicolon
+\caption{At most sixteen CNOTs for $U$}
+\label{alg:sixteen}
+\KwIn{$U\in\U(8)$}
+\KwOut{a circuit of CNOTs and single-qubit gates that equals $U$ up to phase}
+\If{$U$ has operator Schmidt rank $\le2$ across some pivot}{
+  \Return{the circuit of \Cref{sec:controlled}}\tcp*{$\le8$}
+}
+\For{each pivot in turn, with new random numbers, at most $60$ times}{
+  \For{frames by Newton's method, then by bisection\label{line:methods}}{
+    factor $U'$ by \Cref{eq:csd,eq:factored}, with the phase $z$ if $\det A=0$\;
+    $B_r,B_\ell\leftarrow$ blocks with $t_r,t_\ell$ from \Cref{lem:extract}\;
+    $G_0,\dots,G_3\leftarrow$ gates of \Cref{prop:eight} for the block-diagonal gate\;
+    $\mathcal C\leftarrow$ the circuit of \Cref{fig:template}\;
+    \lIf{$\mathcal C$ matches $U$\label{line:check}}{\Return{$\mathcal C$}\tcp*[f]{$16$}}
+  }
+}
+\BlankLine
+\Fn{Newton's method}{
+  solve $F=G=0$ for $(x,y)$ from random frames\;
+}
+\BlankLine
+\Fn{Bisection}{
+  $y\leftarrow$ random unit vector\;
+  $\xi_1,\dots,\xi_4\leftarrow$ points of $\mathcal A$ above $y$\tcp*{$4\times4$ pencil}
+  \eIf{$N(\xi_1)=\dots=N(\xi_4)$}{
+    path $\leftarrow$ point above the arc from $y$ to $y^\perp$\;
+  }{
+    path $\leftarrow$ two points with different $N$ until they merge\;
+  }
+  $\xi\leftarrow$ jump of $N$ on the path, by bisection\;
+  $z\leftarrow$ root of $\mathcal P$ on the unit circle at $\xi$\label{line:root}\;
+}
+\end{algorithm}
+
+Because $A$ is linear in $x$, the four points above $y$ are the generalized eigenvalues of a $4\times4$ matrix pencil.
+In case~2 of \Cref{prop:search}, the program tracks the two points by stepping in $y$. The slope of the curve is
+computed from the singular vectors, and a step is shortened whenever the points at its end cannot be identified
+unambiguously.
+
+\emph{Rounding errors.} Near a gate such as Toffoli, at a distance $\epsilon$, three entries of $Q$ or $S$ can be of
+order $\epsilon$, and $V$ and $W$ then vary on the scale $\epsilon$ in the frames or even faster. Double precision in
+$y$ is not enough in that regime. In a final step, we therefore keep $L_1$ fixed and refine the singular vectors in
+$L_0,R_0,R_1$ directly, using Newton's method over unitary rotations mixing those whose entries of $Q$ or $S$ are
+close to zero. Such a rotation perturbs $U'$ only in proportion to these small entries, and among all corrections we
+take the one that changes $U'$ least. If the bisection encounters a point where $B$ is numerically singular as well,
+the corresponding singular vectors can also be rotated freely, and we bisect along a path between the decompositions
+on the two sides. Finally, $F$, $G$, and $\operatorname{Im}\tau$ are evaluated as products of three sines, whose
+arguments are sums of two eigenphases for $F$ and $G$, while $\operatorname{Im}\tau=4\sin2\alpha\sin2\beta\sin2\gamma$
+for a gate that equals $e^{i(\alpha X\otimes X+\beta Y\otimes Y+\gamma Z\otimes Z)}$ up to single-qubit gates. Unlike
+the trace formulas, these products preserve relative accuracy when two factors are small.
+
+The two-qubit gates are synthesized from their Weyl decompositions using Qiskit \cite{javadi2024quantum}. In
+\Cref{line:check}, the resulting circuit is multiplied out and accepted if no entry differs from that of $U$ by more
+than $10^{-12}$ after removing the optimal global phase. If the loop over the pivots ends without such a circuit, the
+program returns the best one found if its error is below $10^{-10}$, and otherwise reports a failure.
+
+\subsection{Controlled gates}
+\label{sec:controlled}
+
+Before searching for pivot frames, we check whether $U$ has low operator Schmidt rank across some pivot, which allows
+a shorter closed-form circuit. Numerically, singular values below $10^{-12}$ of the largest one count as zero. If $U$
+has operator Schmidt rank one across the cut between $p$ and the other two qubits, it is a product of a single-qubit
+gate and a two-qubit gate and takes at most three CNOTs. If the rank is two, then $U=(u\otimes
+I_4)\diag(K_0,K_1)(v^\dagger\otimes I_4)$ for unitary gates $u,v$ on $p$ by the theorem of Cohen and Yu
+\cite{cohen2013all}, so $U$ takes at most eight CNOTs by \Cref{prop:eight}. To find $u$ and $v$, write $U=a_1\otimes
+T_1+a_2\otimes T_2$ with linearly independent $a_1,a_2$ and linearly independent $T_1,T_2$. The span of $a_1$ and
+$a_2$ coincides with that of $u\,|0\rangle\langle0|\,v^\dagger$ and $u\,|1\rangle\langle1|\,v^\dagger$, which are its
+only rank-one elements up to scale. They are found from the roots of the quadratic $\det(a_1+za_2)=0$, where $a_2$
+itself is one of them if $\det a_2=0$. Their normalized column vectors give the columns of $u$, and their conjugated
+normalized row vectors give the columns of $v$.
+
+This class contains Toffoli, CCZ, Fredkin, and every gate controlled by a single qubit. For some of them the circuit of
+\Cref{fig:controlled} is shorter. It applies \Cref{eq:demux} to $\diag(K_0,K_1)$ and implements
+$\diag(\Delta,\Delta^\dagger)$ as a multiplexed rotation with at most four CNOTs \cite{shende2006synthesis}. The
+program builds both circuits and returns the shorter one. For Toffoli and CCZ it finds six CNOTs in this way, which is
+optimal \cite{shende2009cnot}.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.95\columnwidth}{!}{\input{circuits/controlled}}
+\caption{A second circuit for the gates of \Cref{sec:controlled}, from \Cref{eq:demux}. The block $B=D(t)F$ takes at
+most two CNOTs by \Cref{lem:extract} and $B'=E\,D(-t)$ at most three. The total is at most nine, but it is below eight
+for some gates, among them Toffoli.}
+\label{fig:controlled}
+\end{figure}
+
+\section{Universality with fourteen CNOTs}
+\label{sec:fourteen}
+
+We call a chronological list of CNOTs \emph{universal} if the circuits with these CNOTs and arbitrary single-qubit gates
+before, between, and after them implement every $U\in\U(8)$ up to a global phase.
+
+\begin{figure}[t]
+\centering
+\subfloat[\label{fig:pattern}]{\resizebox{0.95\columnwidth}{!}{\input{circuits/pattern}}}
+\par\medskip
+\subfloat[\label{fig:cyclic}]{\resizebox{0.95\columnwidth}{!}{\input{circuits/cyclic}}}
+\par\medskip
+\subfloat[\label{fig:entangler}]{\input{circuits/entangler}}
+\caption{The two lists of fourteen CNOTs in \Cref{thm:fourteen}, (a)~the alternating list and (b)~the cyclic list.
+Arbitrary single-qubit gates before, between, and after the CNOTs are not drawn. The direction of each CNOT is
+immaterial, since Hadamard gates reverse it. (c)~The interaction of \Cref{eq:entangler}, used in the proof of
+\Cref{thm:fourteen}, for $P=uZu^\dagger$ and $Q=vZv^\dagger$, up to phase, with $S=\diag(1,i)$. It costs one CNOT.}
+\label{fig:circuits}
+\end{figure}
+
+\begin{theorem}[Dong and Fan \cite{dong2026exact}]\label{thm:fourteen}
+The alternating list $(bc,ab)^7$ of \Cref{fig:pattern} and the cyclic list $(bc,ab,ac)^4(bc,ab)$ of \Cref{fig:cyclic}
+are universal, where $ij$ is a CNOT from wire $i$ to wire $j$ and powers denote repetition. Since thirteen CNOTs do not
+suffice \cite{shende2004minimal}, fourteen is the exact worst-case count.
+\end{theorem}
+
+\begin{theorem}\label{thm:lists}
+Every list of fourteen CNOTs on three wires in which no two consecutive CNOTs act on the same pair of wires is
+universal.
+\end{theorem}
+
+The lower bound follows from a standard parameter count. Any circuit with $k$ CNOTs can be written up to phase
+as $k$ two-qubit interactions of the form introduced below followed by a local factor, giving a parameter
+space of dimension $4k+9$. For $k\le13$ this dimension is below $\dim\PU(8)=63$, and by Sard's theorem the
+finitely many CNOT lists have an image of measure zero. Neither list of \Cref{thm:fourteen} has two
+consecutive CNOTs on the same pair, so \Cref{thm:lists} contains \Cref{thm:fourteen}. We first prove universality of
+the alternating list, which needs only the short program of \Cref{app:listing}. In \Cref{sec:lists}, we extend the
+argument to all lists of \Cref{thm:lists}, among them the cyclic list.
+
+\subsection{Transported local axes}
+
+Single-qubit gates at the input are free, so it suffices to reach a target $U\in\SU(8)$ up to a factor in $K$ on the
+right and a phase. We describe $U$ up to such factors by its action on local operators. Let
+$V_j=\mathrm{span}_\R\{X_j,Y_j,Z_j\}$ be the space of traceless Hermitian operators on wire $j$, equipped with the inner
+product $\tr(AB)/8$. Conjugation by $U$ transports it to $UV_jU^\dagger$, and by the next lemma, the three transported
+spaces determine $U$ up to a local input gate and a phase.
+
+\begin{lemma}\label{lem:stabilizer}
+The stabilizer in $\SU(8)$ of the ordered triple $(V_a,V_b,V_c)$ under conjugation is $\mu_8K$.
+\end{lemma}
+
+\begin{proof}
+Conjugation preserves the inner product and the operation $(A,B)\mapsto[A,B]/(2i)$, which on each $V_j$ is the
+cross product in the ordered Pauli basis. Each induced transformation is therefore a rotation, implemented by
+some $u_j\in\SU(2)$. Multiplying by the inverse of their tensor product leaves a matrix that commutes with all
+local Pauli operators. These operators generate the full matrix algebra, so the remaining matrix is a scalar
+whose eighth power is one. The converse is immediate.
+\end{proof}
+
+We keep one bit of the phase and work on
+\begin{equation}
+\mathcal H=\mu_4K,\qquad \mathcal Q=\SU(8)/\mathcal H,\qquad o=\mathcal H.
+\end{equation}
+Since $K$ contains only the two scalars $\pm I_8$, the quotient $\mathcal Q$ is a double cover of $\SU(8)/(\mu_8K)$
+and is a closed, connected, smooth manifold of dimension $63-9=54$. The extra bit is necessary. A map to
+$\SU(8)/(\mu_8K)$ that lifts to the double cover has even degree, so the test below would always give zero there. The
+coset $g\mathcal H$ specifies the transported spaces $V_j(g\mathcal H)=gV_jg^\dagger$ together with a choice of lift,
+and these spaces form smooth real vector bundles of rank three over $\mathcal Q$. By \Cref{lem:stabilizer},
+matching the three transported spaces of a target suffices for synthesis up to a local input gate and phase. Our
+construction matches even the lift.
+
+\emph{One entangler.} For distinct wires $i$ and $k$, let $P\in V_i$ and $Q\in V_k$ be unit vectors. They are
+commuting Hermitian involutions, and the gate
+\begin{equation}\label{eq:entangler}
+C(P,Q)=e^{i\pi PQ/4}=(I+iPQ)/\sqrt2\in\SU(8)
+\end{equation}
+costs one CNOT up to phase. This follows by conjugating the two axes to $Z$ and using
+$\mathrm{CZ}=e^{i\pi/4}e^{-i\pi Z_i/4}e^{-i\pi Z_k/4}e^{i\pi Z_iZ_k/4}$, as in \Cref{fig:entangler}.
+Hadamard gates on either wire turn CZ into a CNOT in either direction.
+
+\subsection{A compact circuit domain of dimension 54}
+\label{sec:domain}
+
+We build the circuit of \Cref{fig:pattern} from its output to its input, so that step 1 below is the last CNOT in
+time. Set $\mathcal X_0=\{*\}$ and $f_0(*)=o$. For $j=1,\dots,14$, take the ordered pair $(i,k)=(a,b)$ for odd $j$
+and $(b,c)$ for even $j$. Suppose $f_{j-1}:\mathcal X_{j-1}\to\mathcal Q$ has been constructed. Over
+$p\in\mathcal X_{j-1}$, let $q=f_{j-1}(p)$ and choose real lines $\ell\subset V_i(q)$ and $m\subset V_k(q)$,
+subject to two restrictions.
+\begin{itemize}
+\item At step 1, the $a$-line lies in $\mathrm{span}_\R\{X_a,Z_a\}$.
+\item At step 2, the $c$-line lies in $\mathrm{span}_\R\{X_c,Z_c\}$. Because the first step acts on $ab$, we
+have $V_c(q)=V_c$ everywhere on this base.
+\end{itemize}
+These two restrictions remove two dimensions from the full 56-parameter family, so that the domain and
+codomain have equal dimension, and we prove surjectivity for this restricted family. Let $\mathcal X_j$ be the
+resulting space of choices at step $j$. For unit representatives $A\in\ell$, $B\in m$, and $q=g\mathcal H$,
+define
+\begin{equation}\label{eq:step}
+f_j(p,\ell,m)=e^{i\pi AB/4}g\mathcal H=g\,C(g^\dagger Ag,g^\dagger Bg)\mathcal H.
+\end{equation}
+
+\begin{lemma}\label{lem:domain}
+For each $j$, \Cref{eq:step} defines a smooth map $f_j:\mathcal X_j\to\mathcal Q$ on a closed connected manifold.
+The final domain $\mathcal X=\mathcal X_{14}$ has dimension 54, and each value of $f=f_{14}$ has a representative
+realized up to phase by the circuit in \Cref{fig:pattern}.
+\end{lemma}
+
+\begin{proof}
+Changing $g$ within its coset preserves the first expression in \Cref{eq:step}. Reversing one axis changes
+the right factor by $e^{-i\pi P'Q'/2}=-iP'Q'$, where $P'=g^\dagger Ag$ and $Q'=g^\dagger Bg$. This factor lies
+in $\mathcal H$, since $(iP')(iQ')\in K$ and the remaining scalar is $i$. Changing both signs has no effect.
+Smoothness follows from local choices of representatives. Each step forms a product over the base of two real
+projective bundles. Equivalently, we can take the two bundles in succession, pulling the second back along the
+first projection. The first two steps each have fiber dimension $1+2=3$, and each of the remaining twelve has
+fiber dimension four. Because all fibers are closed and connected, so is $\mathcal X$, and summing the fiber
+dimensions gives $\dim\mathcal X=6+48=54$. The second expression in \Cref{eq:step} appends on the right one
+local conjugate of a fixed interaction. Starting from $I_8$, the product is built in reverse chronological
+order, and its factors are those of \Cref{fig:pattern}.
+\end{proof}
+
+\emph{Strategy.} A Jacobian of full rank at one point would show only that the circuit reaches an open set of targets.
+As in Ref.~\cite{dong2026exact}, we use a global invariant instead, which needs no such local certificate. For a
+closed connected 54-manifold $M$, let $u_M$ be the nonzero class in $H^{54}(M;\F_2)$. We prove $f^*u_{\mathcal
+Q}=u_{\mathcal X}$, meaning that $\deggg f=1$. This bit is computed solely from the circuit paths fixed by a Pauli
+action. These paths carry weights, and counting them without weights would give the wrong test.
+
+\subsection{A degree formula for a tower of projective bundles}
+
+We use cohomology over $\F_2$ and derive the needed fixed-point formula in finite dimensions from the mod-two
+Thom class and the real projective bundle theorem \cite{milnor1974characteristic,bauer2019characteristic}.
+Neither orientability nor transversality at the chosen fixed point is required.
+
+Let $\Gamma=(\Z/2)^d$ act smoothly on a closed connected $n$-manifold $\mathcal Y$ with a fixed point $o$.
+Suppose that $\mathcal X$ is obtained from a point by successive real projectivizations of
+$\Gamma$-equivariant vector bundles, with $\dim\mathcal X=n$, and that at each fixed point of each base the
+fiber of the next vector bundle splits into lines with distinct characters. A character is a linear form
+$\lambda:\Gamma\to\F_2$, acting by $(-1)^\lambda$. A fixed path through the tower thus selects one character
+line at each stage. For such a path $p$, define
+\begin{equation}
+d(p)=\prod_{\text{selections}}\ \prod_{\mu\in A\setminus\{\lambda\}}(\lambda+\mu),\qquad
+e(o)=\prod_{\nu\in T_o\mathcal Y}\nu,
+\end{equation}
+where at each selection $A$ is the current set of fiber characters, $\lambda\in A$ is the selected character,
+and the tangent characters are taken with multiplicity. The elements of a basis of characters serve as
+polynomial variables.
+
+\begin{lemma}[Interpolation formula]\label{lem:degree}
+Let $f:\mathcal X\to\mathcal Y$ be continuous and equivariant. Assign the $d$ variables values in a field of
+characteristic two that are linearly independent over $\F_2$. With products evaluated at these values,
+\begin{equation}\label{eq:degree}
+\deggg f=e(o)\sum_{p\in\mathcal X^\Gamma,\ f(p)=o}\frac1{d(p)}.
+\end{equation}
+The left side is the ordinary mod-two degree, in the prime field.
+\end{lemma}
+
+\begin{proof}
+Fix $N>n$, let $E=(S^N)^d$ with independent antipodal actions by the generators dual to the chosen basis of
+characters, and set $B=E/\Gamma=(\R P^N)^d$. Write $\mathcal Z_B=E\times_\Gamma\mathcal Z$ for a
+$\Gamma$-space $\mathcal Z$. Then $H^*(B)=\F_2[t_1,\dots,t_d]/(t_1^{N+1},\dots,t_d^{N+1})$, and in degrees at
+most $n$ each class has a unique homogeneous polynomial representative. For a character line, the associated
+line bundle is a tensor product of tautological line bundles of the factors, so its first Stiefel-Whitney
+class is the corresponding linear form.
+
+The fixed point $o$ gives a constant section of $\mathcal Y_B\to B$. Let $\tau\in H^n(\mathcal Y_B)$ be the
+image of its mod-two Thom class, defined first relative to the complement of the section. Its restriction to a
+fiber is the point class, and its restriction along the section is the top Stiefel-Whitney class of the normal
+bundle $E\times_\Gamma T_o\mathcal Y$, namely $e(o)$. Along any other constant section given by a fixed point,
+this restriction vanishes by the relative construction. Thus $\alpha=f_B^*\tau$ restricts on a fixed-path
+section to $e(o)$ if the endpoint of the path is $o$, and to zero otherwise.
+
+The tower for $\mathcal X_B$ starts at $B$ and consists of the corresponding projective bundles. At one stage
+$\pi:P(V)\to D$ with $V$ of rank $r$, set $z=w_1(\ell)$ for the tautological line bundle $\ell$. Each class
+$\eta$ has a unique expansion $\eta=\sum_{i=0}^{r-1}\pi^*\eta_i\,z^i$, since the powers of $z$ restrict to a
+basis on every fiber $\R P^{r-1}$ and the Leray-Hirsch theorem applies. Extracting $\eta_{r-1}$ commutes with
+restriction to a fiber over $B$. Over a point, the product of the successive highest powers is the unique
+basis monomial of total degree $n$, hence the top cohomology generator of $\mathcal X$. Consequently,
+extracting the highest coefficient successively from $\alpha$, starting at the last stage, gives the scalar
+$\deggg f$.
+
+A fixed path in the base $D$ gives a section $s:B\to D$. Write $s_\lambda$ for its extension to $P(V)$ that
+selects the character line $\lambda\in A$. Since $s_\lambda^*z=\lambda$, each such extension satisfies
+$s_\lambda^*\eta=\sum_{i}(s^*\eta_i)\lambda^i$. When we evaluate the polynomial representatives in the
+stated field, the nodes are distinct by linear independence. Lagrange interpolation gives the highest
+coefficient at this base path,
+\begin{equation}
+s^*\eta_{r-1}=\sum_{\lambda\in A}\frac{s_\lambda^*\eta}{\prod_{\mu\in A\setminus\{\lambda\}}(\lambda+\mu)}.
+\end{equation}
+The equality holds between evaluated representatives. We start with $\eta=\alpha$ of degree $n$, and each
+extraction lowers the degree by $r-1$, so every polynomial identity used before evaluation has degree at most
+$n<N$. Thus no substitution into a truncated polynomial ring is assumed to be a ring homomorphism. Iterating
+down the tower and applying the restrictions of $\alpha$ yields \Cref{eq:degree}.
+\end{proof}
+
+\subsection{Pauli characters and the endpoint weight}
+
+Identify the unsigned three-qubit Pauli strings with $\mathcal V=\F_2^6$ and write $P_v$ for the corresponding
+Hermitian representative. The two bits on each qubit encode $I,X,Z,Y$ by $0,1,2,3$, and the pairs for $a,b,c$
+occupy the low, middle, and high bits of an integer in $[0,63]$. Unsigned multiplication is bitwise XOR,
+written $\oplus$.
+
+Let $\Gamma=\mathcal V$ act on $\mathcal Q$ so that each $w\in\mathcal V$ multiplies on the left by $P_w$. For a
+string of weight $k$, multiplying each nonidentity tensor factor by $i$ gives $i^kP_w\in K$, so $P_w\in\mathcal H$.
+The phases arising from products of Pauli strings lie in the central subgroup $\mu_4$, which acts trivially. Hence
+this defines a group action, and it fixes $o$. Conjugation of $P_v$ by $P_w$ has character $\chi_v(w)=[v,w]$, the sum
+of the three single-qubit binary symplectic pairings. Because this pairing is nondegenerate,
+$\chi_1,\chi_2,\chi_4,\chi_8,\chi_{16},\chi_{32}$ form a basis of characters. We also use the labels $v$ for the
+corresponding linear forms. The action lifts to the tower by conjugation of the chosen lines. With this lift,
+\Cref{eq:step} is equivariant, and both restricted planes are invariant because Pauli operators span them. At
+$o$, the tangent representation is $\mathrm{Lie}\,\SU(8)$ modulo the nine local directions. Its character lines are
+precisely those spanned by $iP_v$ of weight two or three. Thus $e(o)$ is the product of all 54 nonlocal labels.
+
+\subsection{Which fixed paths return to the chosen lift?}
+
+At the origin, the three local spaces have the ordered lists of characters
+\begin{equation}
+S^\circ=((1,2,3),(4,8,12),(16,32,48)).
+\end{equation}
+We keep the qubits in their named order and sort only within each triple. A state $S$ consists of these three
+sorted triples at the current endpoint.
+
+\emph{Transitions.} On a fixed path, the chosen axes are Pauli lines. From the current active triples $A$ and
+$B$, we select $x\in A$ and $y\in B$. Where a plane restriction applies, the allowed choices on that wire are
+its first two initial labels. Multiplying the previous representative on the left by
+$T_{x,y}=(I+iP_xP_y)/\sqrt2$ gives a representative of the new endpoint. The two selected axes commute because
+they lie in the transported spaces of distinct wires. Conjugation by $T_{x,y}$ fixes any Pauli $P_v$ that
+commutes with $P_xP_y$, and otherwise sends $P_v$ to $iP_xP_yP_v$. Hence the new ordered list on the first
+wire, before sorting, is
+\begin{equation}\label{eq:transition}
+A'=\bigl(v\ \text{if}\ v=x,\ \text{else}\ v\oplus x\oplus y\bigr)_{v\in A},
+\end{equation}
+and the same rule with $x$ and $y$ interchanged applies to $B$. The spectator triple is unchanged. All three
+entries are updated even when the choices were restricted to a plane. By induction, all triples consist of
+Pauli lines with distinct labels, as \Cref{lem:degree} requires. Because the characters in each fiber are
+distinct, every invariant line must be a character line, and this accounts for all fixed paths.
+
+\emph{A permutation bit.} Initially $\pi=0$. At each transition, we add modulo two the inversion parities of
+the two updated lists before sorting. Equivalently, following the three original Pauli axes on each wire
+through the conjugations, $\pi$ is the sum of the parities of their current orderings relative to the sorted
+lists. Different paths reaching the same state are not identified, and their weights are added.
+
+\begin{lemma}[Phase test]\label{lem:phase}
+A fixed path of length $j$ has endpoint $o$ in $\mathcal Q$ if and only if $S=S^\circ$ and
+$\pi\equiv j\pmod2$.
+\end{lemma}
+
+\begin{proof}
+A return requires $S=S^\circ$. Suppose this holds, and let $g$ be the product of the $j$ transition factors
+$T_{x,y}$ along the path. By \Cref{lem:stabilizer}, $g$ is local up to an eighth root of unity. On each
+local Pauli triple it induces a signed permutation of determinant one, and the sum of the three unsigned
+permutation parities is $\pi$. Every such signed permutation on a wire is realized by a product of quarter
+turns $(I+iP)/\sqrt2$ with $P=X,Y,Z$. Each quarter turn induces a transposition of two unsigned axes, and
+these transpositions generate all permutations. Moreover, squares of quarter turns change the signs of any two
+axes. Hence there is a product $h\in K$ of $m$ such turns with the same signed action as $g$, where
+$m\equiv\pi\pmod2$. The quotient $gh^{-1}$ commutes with the local Pauli matrices, so $g=\zeta h$ with
+$\zeta^8=1$. All entries of $2^{j/2}g$ and $2^{m/2}h$ belong to $\Z[i]$, and the ratio at a nonzero entry
+gives $2^{(j-m)/2}\zeta\in\mathbb{Q}(i)$. Among the eighth roots of unity, the fourth roots lie in
+$\mathbb{Q}(i)$ and the other four lie in $(1+i)\mu_4/\sqrt2$. Since $\sqrt2\notin\mathbb{Q}(i)$, the
+condition $\zeta^4=1$ is equivalent to $j-m$ being even. Finally, $\zeta h\in\mathcal H$ exactly when
+$\zeta^4=1$.
+\end{proof}
+
+\emph{Example.} At the first step, choose $x=1$ and $y=4$. The two lists in \Cref{eq:transition} are
+$(1,7,6)$ and $(4,13,9)$. Both have odd parity, so the new bit is zero. The selection on $a$ uses the plane
+$\{1,2\}$, whereas the full triple on $b$ is available, so this step contributes the three denominator factors
+$1\oplus2$, $4\oplus8$, and $4\oplus12$. The new $a$-triple is $(1,6,7)$, including its third axis.
+
+\subsection{An exact degree certificate}
+
+We work in $\F_{64}=\F_2[t]/(t^6+t+1)$, where an integer $v=\sum_{j=0}^5v_j2^j$ represents $\hat v=\sum_jv_jt^j$. The
+program in \Cref{app:listing} verifies that every nonzero element has an inverse by locating one in its
+multiplication row, which also certifies that the quotient is a field. The six basis characters thus take the values
+$1,t,\dots,t^5$, which are linearly independent over $\F_2$, so no interpolation denominator vanishes. For an allowed
+choice $x$ from a set $D$ of labels, define $W(D,x)=\prod_{v\in D\setminus\{x\}}(\hat v+\hat x)^{-1}$. We initialize
+$F_0(S^\circ,0)=1$ and set all other entries to zero. At step $j$, let $D_i$ and $D_k$ be the two allowed sets. For
+each current $(S,\pi)$ and each $x\in D_i$ and $y\in D_k$, we compute $(S',\pi')$ as above and
+\begin{equation}\label{eq:recurrence}
+\text{add}\quad F_{j-1}(S,\pi)\,W(D_i,x)\,W(D_k,y)\quad\text{to}\quad F_j(S',\pi'),
+\end{equation}
+starting from a fresh table initialized to zero at each step. This recurrence retains exactly the information
+needed, because future transition lists, their parities, and their weights depend only on the stored data. By
+induction, each entry is the sum of the inverse denominator products of all paths with those data, and at
+$j=14$ \Cref{lem:degree,lem:phase} give
+\begin{equation}\label{eq:final}
+\deggg f=e(o)\,F_{14}(S^\circ,0).
+\end{equation}
+The first two steps admit six choices each, and every later step admits nine, so a direct expansion would involve
+$36\cdot9^{12}$ paths. Grouping prefixes by $(S,\pi)$ reduces the largest table to 13{,}440 keys. This is
+$2|\mathrm{Sp}(6,2)|/6^3$. Without the reduction modulo $K$, a state would be a symplectic map of the Pauli labels and
+one phase bit, as in Ref.~\cite{dong2026exact}, and there are $2|\mathrm{Sp}(6,2)|=2{,}903{,}040$ of these. The factor
+$6^3$ counts the orders of the three axes on each wire. All keys are generated by the recurrence, with no assumed
+bound or precomputed list.
+
+\begin{table}[t]
+\caption{The passes of the recurrence of \Cref{eq:recurrence}, as printed by \texttt{certificate/verify14.py}. The steps
+run from the output of the circuit to its input, so the pairs are in the reverse of their order in time. $S^\circ$ is
+the state at the origin. Keys include those whose accumulated entry is zero. The last two columns are elements of
+$\F_{64}$ written as six-bit integers, with absent keys read as zero.}
+\label{tab:degree}
+\input{tables/degree.tex}
+\end{table}
+
+\begin{proposition}\label{prop:degree}
+For the alternating circuit and the two plane restrictions above, the mod-two degree of $f$ is one.
+\end{proposition}
+
+\begin{proof}
+The program in \Cref{app:listing} evaluates \Cref{eq:recurrence} exhaustively, and
+\Cref{tab:degree} records each pass. The product of the nonlocal labels is $e(o)=\widehat{17}=1+t^4$, and
+the required sum is $F_{14}(S^\circ,0)=\widehat{54}=t+t^2+t^4+t^5$. Thus \Cref{eq:final} gives
+\begin{equation}
+\deggg f=(1+t^4)(t+t^2+t^4+t^5)=1\mod(t^6+t+1),
+\end{equation}
+which is also immediate from $t^6=t+1$. Since the left side of \Cref{eq:final} lies in $\F_2$, its image in
+the field determines it uniquely.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:fourteen} for the alternating list]
+If $f$ omitted a point of $\mathcal Q$, the pullback of the mod-two point class supported there would vanish.
+That class generates $H^{54}(\mathcal Q;\F_2)$, contradicting \Cref{prop:degree}. For an arbitrary
+$U\in\U(8)$, choose a scalar multiple $\tilde U\in\SU(8)$, take a preimage of $\tilde U\mathcal H$ under $f$,
+and call its product representative $V$. Then $\tilde U=V\zeta h$ with $h\in K$ and $\zeta^4=1$, where $h$ is
+a local gate at the input. \Cref{lem:domain} and the lower bound complete the proof.
+\end{proof}
+
+\emph{Why the cover matters.} The two terminal sums in \Cref{tab:degree} are equal. Identifying the lifts
+at the outset would add the two entries in characteristic two and give zero. Equivalently, composing $f$ with
+the covering projection gives a surjective map of mod-two degree zero.
+
+\emph{What is certified.} This is an existence proof. The computation evaluates one topological invariant of
+the whole parametrization, takes no target matrix as input, and gives no bound on the effort required to
+recover angles for a particular unitary. All arithmetic in the certificate is exact.
+\Cref{app:crosscheck} describes a second calculation, using another field and exact matrices, that
+evaluates the degree at every fixed point on both sheets.
+
+\subsection{Lists without consecutive repetitions}
+\label{sec:lists}
+
+The degree is defined only after two dimensions are removed from the family of all circuits, and for other lists other
+restrictions may be needed. We now keep the whole family and use a class of degree two instead. For a list
+$\mathcal L$ of fourteen pairs, let $\mathcal X_{\mathcal L}$ be the tower built as in \Cref{sec:domain} from
+these pairs in matrix order, but without the two plane restrictions. It has dimension 56. Let
+$f_{\mathcal L}:\mathcal X_{\mathcal L}\to\mathcal Q$ be the map defined by \Cref{eq:step}. Two lines are selected in
+each step, and $z_1,\dots,z_{28}\in H^1(\mathcal X_{\mathcal L};\F_2)$ denote the first Stiefel-Whitney classes of the
+corresponding tautological line bundles, in the order of the selections. For a fixed path $p$, let $\lambda_m(p)$ be the
+character of the $m$th selected line.
+
+\begin{lemma}\label{lem:pairing}
+For $1\le m\le n\le28$, with the notation and the values of \Cref{lem:degree},
+\begin{equation}\label{eq:pairing}
+\bigl\langle z_mz_n\,f_{\mathcal L}^*u_{\mathcal Q},[\mathcal X_{\mathcal L}]\bigr\rangle
+=e(o)\sum_{f_{\mathcal L}(p)=o}\frac{\lambda_m(p)\lambda_n(p)}{d(p)}.
+\end{equation}
+If this number is one for some $m,n$, then $\mathcal L$ is universal.
+\end{lemma}
+
+\begin{proof}
+The tautological line bundles are $\Gamma$-equivariant, so their classes are also defined on the bundle over $B$ in the
+proof of \Cref{lem:degree}, and $z_m$ restricts to $\lambda_m(p)$ on the section given by $p$. We repeat that proof
+with $N>56$ and with $z_mz_n\alpha$, of degree 56, in place of $\alpha$. The successive extraction of the highest
+coefficients then gives the left side of \Cref{eq:pairing}, and the interpolation gives the right side. If
+$f_{\mathcal L}$ omitted a point of $\mathcal Q$, then $f_{\mathcal L}^*u_{\mathcal Q}$ would vanish and so would every
+such number. A surjective $f_{\mathcal L}$ makes $\mathcal L$ universal by the last part of the proof of
+\Cref{thm:fourteen}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:lists}]
+There are $3\cdot2^{13}=24{,}576$ such lists. A permutation of the wires maps universal lists to universal lists, so we
+may assume that the first two steps act on $ab$ and $bc$, which leaves 4096 lists. The program
+\texttt{certificate/nonrepeating14.py} evaluates \Cref{eq:pairing} for each of them and for the 21 products $z_mz_n$
+with $m\le n\le6$, whose lines belong to the first three steps. For every list, at least one of these numbers is one.
+\end{proof}
+
+The cyclic list is one of these lists, which completes the proof of \Cref{thm:fourteen}.
+
+The program \texttt{nonrepeating14.py} is printed in \Cref{app:lists}. The transitions, the weights, and the phase
+test are those of \Cref{thm:fourteen}. The recurrence still has 13{,}440 states when all three pairs are used. The sums over the last
+eleven steps depend only on the last eleven pairs and on the state after step three, so they are computed once for
+each of the $3\cdot2^{10}$ possible endings and then combined with the $9^3$ paths through the first three steps. This
+takes about fifteen seconds. All $4096\cdot21$ numbers come out as 0 or 1, although the calculation runs in $\F_{64}$.
+This is necessary, since the left side of \Cref{eq:pairing} lies in $\F_2$, and it is a check of the whole
+calculation.
+
+\emph{Other lists.} The condition of \Cref{thm:lists} is not necessary. A list with three consecutive CNOTs on one
+pair is not universal, because these CNOTs and the gates between them form a two-qubit unitary and at most 62
+parameters remain. Of all $3^{14}=4{,}782{,}969$ lists, $1{,}526{,}976$ have no such triple
+\cite{gomathi2026gradient}. For these, we evaluated \Cref{eq:pairing} for all 406 products $z_mz_n$ with
+\texttt{certificate/lists14.py}. This proves that $547{,}224$ lists are universal, including those of
+\Cref{thm:lists}. For the others all numbers vanish. The products $z_mz_n$ span $H^2(\mathcal X_{\mathcal L};\F_2)$ by
+the projective bundle theorem, so $f_{\mathcal L}^*u_{\mathcal Q}=0$ by Poincar\'e duality, and the test cannot decide
+whether these lists are universal. For $22{,}656$ of them the derivative of $f_{\mathcal L}$ has rank below 54 at
+randomly chosen angles in double precision, which indicates that they are not. The remaining $957{,}096$ lists are
+open.
+
+\section{Angles for the fourteen-CNOT circuit}
+\label{sec:search}
+
+\Cref{thm:fourteen} guarantees that angles exist for the circuit of \Cref{fig:pattern} but does not provide them.
+Numerical fits of circuits with fourteen CNOT or CZ gates to random three-qubit unitaries are known
+\cite{ashhab2022numerical,ashhab2024quantum,wierichs2025unitary,gomathi2026gradient}. Such a fit ends with a small but
+nonzero error. Here we show, by a contraction argument evaluated in high precision, that an exact solution lies near
+the computed angles, and that the search reaches any given accuracy with probability one. We fix the parametrized
+circuit shown in \Cref{fig:cell}. It begins with $r_z,r_y,r_z$ on every qubit, followed by fourteen CNOTs on $(b,c)$
+and $(b,a)$ in turn, all controlled by $b$. Each CNOT is followed by $r_y,r_z$ on its control qubit and $r_y,r_x$ on
+its target qubit, where $r_x(\theta)=e^{-i\theta X/2}$ and likewise for $r_y$ and $r_z$.
+
+\begin{figure}[t]
+\centering
+\input{circuits/cell}
+\caption{The parametrized circuit of the fourteen-CNOT search, with $9+7\cdot8=65$ angles. The gates $r_x,r_y,r_z$ are
+rotations about the three axes.}
+\label{fig:cell}
+\end{figure}
+Every circuit with these CNOTs has this form up to global phase, because rotations about $Z$ on the control qubit and
+about $X$ on the target qubit commute with a CNOT and can be moved into the preceding layer, and so can the gate on
+the qubit that the CNOT does not touch. Moving the CNOTs to the input writes the circuit as
+$W(x)=e^{-ix_{64}P_{64}/2}\cdots e^{-ix_0P_0/2}C_0$ with 65 angles, fixed signed Pauli strings $P_k$, and a fixed
+Clifford operator $C_0$.
+
+\emph{Search.} Every $W(x)$ has determinant one. We scale the target by a phase to determinant one and multiply it by
+a random eighth root of unity, which gives $V\in\SU(8)$. Starting from random angles, we minimize
+$g(x)=\|W(x)-V\|_{\mathrm F}^2/8$. Let $M(x)=W(x)V^\dagger$. The residual $r(x)\in\R^{63}$ has the entries
+$-\operatorname{Im}\tr(P_vM)/8$ for the 63 Pauli strings $P_v\ne I_8$, and the gradient is $\nabla g=2J^{\mathsf T}r$.
+Here $J$ is the $63\times65$ matrix with entries $\operatorname{Re}\tr(P_v\widetilde P_k)/16$, where $\widetilde P_k$
+is the axis $P_k$ conjugated by the rotations to its left. At a solution, $J$ is the derivative of $r$. The steps are
+$-(J^{\mathsf T}J+\mu I)^{-1}J^{\mathsf T}r$ with a damping $\mu>0$ that is raised until the step satisfies an Armijo
+condition and otherwise lowered down to a fixed positive bound. The number of steps allowed per start grows from one
+start to the next, and the search ends when $g<10^{-24}$.
+
+Near the identity, where $J$ is singular, a start often ends close to the target without reaching it. We then write
+$W(x)^\dagger V=e^{s_*L}$ with $\|L\|_{\mathrm F}=1$ and solve $W(y)=W(x)e^{sL}$ for a sequence of values of $s$ that
+decreases from $\max(0.05,2s_*)$ to $s_*$. Each solution starts from an extrapolation of the preceding ones.
+
+In exact arithmetic the search reaches any given positive accuracy with probability one for every target. For at least
+one of the eight roots of unity, $g$ has a zero by \Cref{thm:fourteen}. Since $\mu$ stays between positive bounds, the
+steps keep a bounded angle to $-\nabla g$. With the Armijo condition, the \L{}ojasiewicz inequality then ensures that
+the iterates of every start in some ball around the zero converge to a zero of $g$ \cite{absil2005convergence}. A
+random start lies in that ball with positive probability, and the number of steps per start eventually exceeds the
+number needed for the given accuracy. This argument says nothing about the runtime.
+
+\emph{Certificate.} We keep two of the 65 angles fixed, chosen by a pivoted QR factorization. From here on, $x$
+denotes the other 63 angles, $x_0$ their computed values, $J$ the corresponding $63\times63$ block at $x_0$, $\Lambda$
+a floating-point inverse of $J$, and $M_0=M(x_0)$. With $\rho=2|\Lambda r(x_0)|$, the program checks
+\begin{equation}\label{eq:certificate}
+\begin{aligned}
+\|I-\Lambda J\|_{\mathrm F}+\|\Lambda\|_{\mathrm F}\bigl(\tfrac32\|M_0-I\|_{\mathrm
+F}+\tfrac{63}4\rho\bigr)&\le\tfrac12,\\
+\|M_0-I\|_{\mathrm F}+4\rho&\le\tfrac12.
+\end{aligned}
+\end{equation}
+The first inequality makes $\Phi(x)=x-\Lambda r(x)$ a contraction by $1/2$ on the ball of radius $\rho$ around $x_0$,
+which $\Phi$ maps into itself. To see this, note that the derivative of $r$ has the entries
+$\operatorname{Re}\tr(P_v\widetilde P_kM)/16$. By Parseval's identity in the Pauli basis, it differs from $J$ at $x_0$
+by at most $\tfrac12\sqrt{63/8}\,\|M_0-I\|_{\mathrm F}$. Every second derivative of $M$ has operator norm at most
+$1/4$, so each second derivative of $r$ has Euclidean norm at most $1/4$, and the derivative of $r$ changes by at most
+$\tfrac{63}4\rho$ on the ball. The first inequality also makes $\Lambda$ invertible, so the fixed point of $\Phi$
+satisfies $r=0$.
+
+The second inequality gives $\|M-I\|\le1/2$ in the operator norm on the whole ball, because $M$ changes by at most
+$\tfrac12\sum_k|\delta x_k|\le\tfrac12\sqrt{63}\,|\delta x|$. If $r=0$, the skew-Hermitian part of $M$ is a multiple
+of the identity, so all eigenvalues of $M$ have the same imaginary part. Their real parts are positive, so they are
+equal, and $M$ is a scalar. Its determinant is one and it lies within $1/2$ of $I$, hence $M=I$.
+
+If a check fails, the angles are corrected by $\Phi$ in high precision and the checks are repeated. All quantities are
+evaluated with 55 digits using mpmath \cite{mpmath}. This is not interval arithmetic, but the inequalities hold with a
+margin far above the rounding errors. For the 200 Haar-random targets of \Cref{tab:haar} the left sides of
+\Cref{eq:certificate} were at most $1.4{\times}10^{-7}$ and $4.3{\times}10^{-11}$. The certificate is unavailable
+where $J$ is singular, as at many structured targets.
+
+\section{Numerical results}
+\label{sec:numerics}
+
+All benchmarks were run on an Apple M3 Max with one core per target and six targets in parallel, using Python 3.12,
+NumPy 2.5, SciPy 1.17 \cite{virtanen2020scipy}, Qiskit 2.6 \cite{javadi2024quantum}, and mpmath 1.3. The programs are
+described in \Cref{app:code}. Errors are reported as the largest entry error after removing the global phase of the
+overlap $\tr(C^\dagger U)$ of circuit and target, and times are wall-clock times per target.
+
+\begin{table}[t]
+\caption{Haar-random targets. The routes of \Cref{alg:sixteen} are Newton's method (N) and bisection (B), with the
+numbers of targets in parentheses. The certified radius is the Euclidean distance from the computed angles within
+which an exact solution lies by \Cref{eq:certificate}. The table gives the largest radius and the median time to
+certify.}
+\label{tab:haar}
+\input{tables/haar.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/runtime.pdf}
+\caption{Distribution of the runtime per Haar-random target for \Cref{alg:sixteen}, the fourteen-CNOT search, and the
+certification of its result.}
+\label{fig:runtime}
+\end{figure}
+
+\emph{Haar-random targets} (\Cref{tab:haar} and \Cref{fig:runtime}). \Cref{alg:sixteen} returned sixteen CNOTs for
+each of 2000 targets. For 126 of them, Newton's method failed and bisection produced the circuit. The fourteen-CNOT
+search reached each of 200 targets in one or two random starts, and every result was certified.
+
+\begin{table*}[t]
+\caption{Structured targets. Route C is the closed form of \Cref{sec:controlled}, and N is Newton's method. The Margolus gate
+is a Toffoli gate up to relative phases. For the fourteen-CNOT search, the certificate is unavailable
+where the Jacobian is singular.}
+\label{tab:special}
+\input{tables/special.tex}
+\end{table*}
+
+\emph{Structured targets} (\Cref{tab:special}). Among the 19 targets, all gates of \Cref{sec:controlled} were
+synthesized in closed form with at most eight CNOTs, taking none for a local gate and three for a two-qubit gate.
+Toffoli, CCZ, and the random diagonal gate took six. The QFT, the random real orthogonal matrix, and the random
+permutations took sixteen CNOTs. The algorithm recognizes no short circuits other than those of \Cref{sec:controlled}.
+The cyclic shift of the qubits, for example, took sixteen CNOTs, although two SWAP gates implement it with six. The
+fourteen-CNOT search found angles for every structured target on its first start, but only one of these solutions had
+a Jacobian of full rank 63 and could be certified. For the others the rank was between 34 and 56.
+
+\begin{table*}[t]
+\caption{Targets of the form $e^{i\epsilon\Theta}G$, where $\Theta$ is a random Hermitian matrix of operator norm one,
+with 200 draws for \Cref{alg:sixteen} and five for the fourteen-CNOT search. Routes are named as in
+\Cref{tab:haar,tab:special}, with the numbers of targets in parentheses when more than one route was used. Errors are
+the largest, and times and numbers of starts are medians. A dash indicates a case that was not run. For the search, we
+ran only a few cases to illustrate how it slows down.}
+\label{tab:near}
+\input{tables/near.tex}
+\end{table*}
+
+\emph{Targets near structured gates} (\Cref{tab:near}). From $\epsilon=10^{-2}$ to $10^{-9}$, \Cref{alg:sixteen}
+returned sixteen CNOTs for each of 3000 targets in at most $0.2$~s. Close to Toffoli and Fredkin, Newton's method
+failed increasingly often as $\epsilon$ decreased, in agreement with \Cref{prop:obstruction}, and at $10^{-7}$ and
+$10^{-9}$ bisection produced every circuit. At $\epsilon=10^{-12}$, all 600 targets passed the operator Schmidt
+rank test and took at most eight CNOTs, with errors comparable to $\epsilon$. The fourteen-CNOT search needed many
+starts near the identity because the circuit Jacobian is singular at the identity itself.
+
+\emph{Bisection alone.} To test \Cref{thm:sixteen} and \Cref{prop:search}, we also ran a single bisection without
+Newton's method or a second attempt on 1000 Haar-random targets and on 100 targets for each of the three gates of
+\Cref{tab:near} and each of the five distances from $10^{-2}$ to $10^{-9}$, using each of the three pivots. The
+relation $N(\sigma(\xi))=3-N(\xi)$ held at the four starting points in all 7500 cases. The bisection gave a circuit
+with an error below $10^{-10}$ in 7493 cases, including all cases with random targets. The remaining seven were at a
+distance of $10^{-9}$ from the identity or Fredkin, where rounding errors prevented success.
+
+\emph{Random structured targets.} As a harder test, we generated 10{,}000 products of up to four gates chosen from
+CNOT, SWAP, Toffoli, Fredkin, diagonal, and two-qubit gates as well as Pauli rotations, with various single-qubit
+gates between them. Most of these targets were perturbed by a random distance between $10^{-14.5}$ and $10^{-0.5}$.
+\Cref{alg:sixteen} returned at most sixteen CNOTs for all of them. All errors except one were below $10^{-12}$, and
+the largest was $1.8{\times}10^{-12}$. The median time was $0.015$~s, two targets took more than one second, and the
+slowest took $5.7$~s.
+
+\begin{table}[t]
+\caption{CNOT counts and median times for \Cref{alg:sixteen} and Qcircuits \cite{tahir2026qcircuits}. For the 200
+gates $\diag(K_0,K_1)$ controlled by $a$, with Haar-random $K_0,K_1$, we used its eight-CNOT mode. The lower rows
+refer to targets close to a gate, as in \Cref{tab:near}, whereas each unperturbed gate itself takes at most eight
+CNOTs with \Cref{alg:sixteen}.}
+\label{tab:compare}
+\input{tables/compare.tex}
+\end{table}
+
+\emph{Comparison with seventeen CNOTs} (\Cref{tab:compare}). We ran Qcircuits \cite{tahir2026qcircuits} on the targets
+of \Cref{tab:haar,tab:special,tab:near}. We used its \texttt{Exact\_17\_zopt} mode, which performs no least-squares
+fitting, and computed the CNOT counts and errors ourselves. It returned seventeen CNOTs for each of the 5619 targets,
+with entry errors below $2{\times}10^{-13}$. Its CNOTs act on all three pairs of qubits, as ours do.
+\Cref{alg:sixteen} thus saves at least one CNOT on each of these targets. It takes less than twice as long for random
+targets and about six times as long near Toffoli and Fredkin. Because its CNOT pattern is fixed,
+\texttt{Exact\_17\_zopt} also uses seventeen CNOTs for the structured targets of \Cref{tab:special}, unless the mode
+for gates controlled by the first qubit is chosen. Qiskit's transpiler at its highest optimization level removed at
+most one CNOT from each of these 19 circuits. For the gates $\diag(K_0,K_1)$, both programs use eight CNOTs, and our
+closed form is about twice as fast as the program's one-variable searches.
+
+\section{Discussion}
+
+Three-qubit unitaries can now be synthesized with sixteen CNOTs without fitting circuit angles. The search is
+one-dimensional regardless of the number of angles in the circuit. On the curve where one block is singular, both
+conditions on the frames reduce to a root of one cubic on the unit circle, and an integer detects when a root crosses
+the circle along a path. Gates such as Toffoli are no exception.
+\Cref{prop:obstruction} explains why a search over generic frames fails near them, and the curve contains the
+solutions that such a search misses.
+
+The optimal worst-case count is fourteen by the theorem of Dong and Fan \cite{dong2026exact}. Dividing out the
+single-qubit gates makes the calculation of the degree small enough to be read and checked line by line for the
+alternating list, and to cover all 24{,}576 lists without consecutive repetitions. Numerical synthesis can use any of
+these lists, for example one that matches the surrounding circuit.
+
+None of the proofs for fourteen CNOTs yields a circuit for a given target, and our two synthesis methods have
+different strengths. For random targets, the fourteen-CNOT search is as fast as \Cref{alg:sixteen}, uses two fewer
+CNOTs, and acts only on neighboring qubits, and each result can be certified in about a second. It remains a numerical
+optimization over 65 angles, however, and becomes slow near the identity and other structured gates. By
+contrast, \Cref{alg:sixteen} remains fast near those gates and gives short circuits for a class of gates that includes
+Toffoli.
+
+Three questions remain open. The first is constructive synthesis with fewer than sixteen CNOTs. The solutions of the
+two spectral conditions form a family with two real parameters, of which \Cref{alg:sixteen} uses one point. A third
+condition on this family saves one CNOT (\Cref{app:fifteen}), but we cannot prove that it can always be met. The second
+is a bound on the rounding errors of \Cref{alg:sixteen}, since we have only tested its floating-point behavior. The
+third is a complete classification of the universal lists of fourteen CNOTs, since \Cref{sec:lists} leaves $957{,}096$
+lists open and gives only numerical evidence against another $22{,}656$.
+
+\begin{acknowledgments}
+AI tools were used in this work. The proof of \Cref{thm:fourteen} given here for the alternating list and the programs that
+check it were first drafted with ChatGPT (OpenAI). \Cref{thm:sixteen}, \Cref{prop:eight,prop:search,prop:obstruction}, \Cref{alg:sixteen},
+\Cref{thm:lists}, the certificate of \Cref{sec:search}, the variant of \Cref{app:fifteen}, the other programs, and the
+text were developed with Claude
+(Anthropic). Antigravity (Google) was used to review the manuscript and to edit its language.
+\end{acknowledgments}
+
+\bibliography{references}
+
+\appendix
+\crefalias{section}{appendix}
+
+\section{Frames for gates like Toffoli}
+\label{app:obstruction}
+
+The proof of \Cref{thm:sixteen} uses frames for which $A$ is singular. The next proposition shows that this is
+necessary for some gates. Near them, a solution with invertible $A$ and $B$ must have one of the two blocks
+nearly singular. A search starting from random frames therefore often misses it.
+
+\begin{proposition}\label{prop:obstruction}
+Let $U=(u\otimes I_4)\diag(K_0,K_1)(v^\dagger\otimes I_4)$, where $K_0K_1^\dagger$ has eigenvalues $\{g,g,g,-g\}$, and
+take $p$ as the pivot. Then no frames with $A$ and $B$ invertible give $V$ and $W$ that both have paired spectra. This
+applies to Toffoli and CCZ with any pivot and to Fredkin with its control as the pivot.
+\end{proposition}
+
+\begin{proof}
+For a nonsingular matrix $M$, let $\Pol(M)=M(M^\dagger M)^{-1/2}$ be its unitary polar factor. If $A$ and $B$ are
+invertible, so is $C$, and \Cref{eq:csd} gives $V=i\Pol(A)\Pol(C)^\dagger$ and $W=-i\Pol(A)^\dagger\Pol(B)$. Scalar
+factors of $f_x$ and $f_y$ do not matter, so we allow $f_x,f_y\in\U(2)$. The pivot frames then absorb $u$ and $v$. Multiplying $U$ on the right by $I_2\otimes K_1^\dagger$ leaves $V$ unchanged and conjugates
+$W$. Conjugating $U$ by $I_2\otimes E$, where $E$ diagonalizes $K_0K_1^\dagger$, conjugates both $V$ and $W$, and the
+scalar $g$ can be absorbed as a gate $\diag(g,1)$ on the pivot. We may therefore take $U=\diag(G,I_4)$ with
+$G=\diag(1,1,1,-1)$. Let $\Omega=f_yf_x\in\U(2)$ and $\mathcal N=f_x^\dagger Zf_x=\bm n\cdot\bm\sigma$ for a unit
+vector $\bm n$. Then the blocks of $U'$ are diagonal, and
+$\begin{psmallmatrix}A_{kk}&B_{kk}\\C_{kk}&D_{kk}\end{psmallmatrix}=f_y\diag(G_{kk},1)f_x$ is $\Omega$ for $k\le3$ and
+$-\Omega\mathcal N$ for $k=4$. The sign cancels in $V$ and $W$, and we drop it. Hence $V$ and $W$ are diagonal with
+three equal entries, and they have paired spectra only if they are scalar. With $e_0=(1,0)^{\mathsf T}$, $V$ is
+scalar if and only if the vectors $\Omega e_0$ and $\Omega\mathcal Ne_0$, which are the columns $(A_{kk},C_{kk})$, have
+the same relative phase $\arg C_{kk}-\arg A_{kk}$, that is, the same longitude on the Bloch sphere. Likewise, $W$ is
+scalar if and only if $\Omega^\dagger e_0$ and $(\Omega\mathcal N)^\dagger e_0=\mathcal N\Omega^\dagger e_0$, which are
+the conjugated rows $(A_{kk},B_{kk})$, have the same longitude. Invertibility of $A$ and $B$ keeps all of these points
+off the poles.
+
+Let $R$ be the Bloch-sphere rotation of $\Omega$, let $\hat z$ be the north pole, and set
+$\hat q=R^{-1}\hat z\neq\pm\hat z$. The operator $\mathcal N$ acts as the half-turn $R_{\bm n}$. The condition on $W$
+states that $\hat q$ and $R_{\bm n}\hat q=2(\bm n\cdot\hat q)\bm n-\hat q$ lie in the same open half-plane bounded by
+the $z$ axis. Because $\bm n\cdot\hat q=0$ would place $R_{\bm n}\hat q=-\hat q$ in the opposite half-plane, this
+forces $\bm n$ into the plane $\Sigma$ spanned by $\hat z$ and $\hat q$. The condition on $V$ states that $R\hat z$ and
+$RR_{\bm n}\hat z$ lie in the same open half-plane bounded by the $z$ axis. Applying $R^{-1}$ shows that
+$R_{\bm n}\hat z$ lies in the open half-plane of $\Sigma$ that contains $\hat z$ and is bounded by the line through
+$\hat q$. On $\Sigma$, $R_{\bm n}$ is the reflection across the line through $\bm n$. Measure angles in $\Sigma$ from
+$\hat z$, with $\hat q$ at $\theta\in(0,\pi)$ and $\bm n$ at $\alpha$. The reflection then sends $\beta$ to
+$2\alpha-\beta$. The condition on $W$ reads $2\alpha-\theta\in(0,\pi)$ and the condition on $V$ reads
+$2\alpha\in(\theta-\pi,\theta)$, both modulo $2\pi$, which contradict each other. For the examples, $K_0K_1^\dagger$
+is CNOT, CZ, or SWAP, up to a Hadamard gate when the target qubit of Toffoli is the pivot.
+\end{proof}
+
+\section{The certificate for \texorpdfstring{\Cref{thm:fourteen}}{Theorem 2}}
+\label{app:listing}
+
+This listing is the full file \texttt{certificate/verify14.py}, which treats the alternating list. The cyclic list is
+covered by the program in \Cref{app:lists}. The listing requires only Python 3 built-in integer arithmetic
+and runs in about a second. The zero-based step \texttt{j} selects the edges in matrix order, the two calls to
+\texttt{choices} enforce the two plane restrictions, and the XOR of the three comparisons in \texttt{move} gives the
+inversion parity of \Cref{lem:phase}. The program prints \Cref{tab:degree} and
+\texttt{Euler, sum, degree = (17, 54, 1)}.
+
+\lstinputlisting[style=python]{../certificate/verify14.py}
+
+\section{The certificate for \texorpdfstring{\Cref{thm:lists}}{Theorem 3}}
+\label{app:lists}
+
+The program \texttt{nonrepeating14.py} in the directory \texttt{certificate/} is printed here in full. It uses NumPy
+for the sums over many states and takes the field, the initial state, and the transitions from the listing in
+\Cref{app:listing}. The pairs $ab,bc,ac$ have the numbers 0, 1, 2. Lines 12--30 generate all states with their
+transitions and weights, lines 33--40 the sums over the last eleven steps, and lines 47--63 combine them with the
+first three steps and the 21 products of classes.
+
+\lstinputlisting[style=python]{../certificate/nonrepeating14.py}
+
+\section{A second computation with exact matrices}
+\label{app:crosscheck}
+
+The program \texttt{certificate/crosscheck14.py} is optional and independent of the parity rule. For each reachable
+ordered triple of label sets $S$, it stores the first product $V_S$ that reaches $S$, starting from $V_{S^\circ}=I_8$
+and multiplying by $I+iP_xP_y$ without the factor $1/\sqrt2$ so that all entries are Gaussian integers. Each factor is
+$\sqrt2$ times a unitary, so the entries of $V_S$ have modulus at most $2^7$, and all numbers that occur in the
+products below are smaller than $2^{20}$. Double-precision arithmetic is therefore exact, and the program also checks
+that all products are integers. It also verifies that each stored matrix maps the nine local axes to multiples of
+Pauli strings. For a transition from $V_S$ to $S'$ with product $W$, \Cref{lem:stabilizer} implies that
+$V_{S'}^\dagger W$ is a positive multiple of $\zeta h$ with $\zeta^8=1$ and $h\in K$. Choose a Pauli string $P_v$ with
+$z=\tr(V_{S'}^\dagger WP_v)\neq0$. For $u\in\SU(2)$, the trace of $u$ is real and its traces against $X,Y,Z$ are
+purely imaginary, so any nonzero $\tr(hP_v)$ lies on a coordinate axis of the complex plane. Hence $\zeta^4=1$ if and
+only if $z$ lies on a coordinate axis, whereas for the other lift $|\operatorname{Re}z|=|\operatorname{Im}z|>0$. This
+test compares the two sheets without sorting parities.
+
+The calculation uses the field $\F_2[t]/(t^8+t^4+t^3+t^2+1)$ with the same six basis values $1,t,\dots,t^5$. The
+nonlocal product and the origin sum have the encodings 198 and 163, and their product is again one. For all 6720
+terminal triples, both sheet values multiplied by the product of the labels outside those triples give one, as
+\Cref{lem:degree} predicts. Two control tests give zero, as they must. Each has three or more consecutive CNOTs on
+one pair, which together with the gates between them produce only a two-qubit unitary, so the image has dimension below
+54. For the alternating list, the proof of \Cref{thm:fourteen} needs only the single entry computed in
+\Cref{app:listing}.
+
+The two plane restrictions represent the product $z_1z_4$, so the same program also evaluates the number in
+\Cref{eq:pairing} for $m=1$ and $n=4$. We compared it with \texttt{lists14.py} for 13 lists, nine of them without
+consecutive repetitions, by the program \texttt{crosscheck\_lists.py} in the same directory. The two agree for all 13
+lists, and the number is one for five of them.
+
+\section{A variant with fifteen CNOTs}
+\label{app:fifteen}
+
+The two conditions behind \Cref{thm:sixteen} leave two of the four real parameters of the frames free. This freedom can
+be used to impose a third spectral condition, which saves one CNOT in the block-diagonal gate. We outline this variant
+here. Whether its conditions can be met for every unitary is an open problem.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.97\textwidth}{!}{\input{circuits/fifteen}}
+\caption{The variant with fifteen CNOTs, drawn as in \Cref{fig:template}. If $\mathcal K_0^\dagger\mathcal K_1$ has a
+paired spectrum, the gate $G_0$ and the first CZ gate of \Cref{fig:template} are not needed. As before, $G_1$ takes one
+CNOT, and $B_r,B_\ell,G_2,G_3$ take two CNOTs each.}
+\label{fig:fifteen}
+\end{figure*}
+
+\emph{The saved CNOT.} In the proof of \Cref{prop:eight}, the factor $R_1$ serves only to give $TR_1$ the eigenvalues
+$e^{\pm iu},e^{\pm iv}$. If $K_0^\dagger K_1$ already has a paired spectrum, the phase $\varphi$ can be chosen such that
+$T=e^{-i\varphi}K_0^\dagger K_1$ has eigenvalues of this form. The rest of the proof then applies with $T'=T$ and gives
+$T=R_3R_2$, so that
+\begin{equation}\label{eq:seven}
+K_0=G_3G_2G_1,\qquad K_1=e^{i\varphi}\,G_3\Pi G_2\Pi G_1 .
+\end{equation}
+Here $G_1$ takes one CNOT, and $G_2$ and $G_3$ take two CNOTs each. Together with the two CZ gates, $\diag(K_0,K_1)$
+takes seven CNOTs instead of eight. For the gate $\mathcal K$ of \Cref{eq:factored}, this leads to the circuit of
+\Cref{fig:fifteen} with $2+2+7+2+2=15$ CNOTs. The rotations $D$ that $\mathcal K$ absorbs from the outer two-qubit gates
+only conjugate $\mathcal K_0^\dagger\mathcal K_1$ and do not change its spectrum.
+
+\emph{The three conditions.} The frames must now give paired spectra for $V$, $W$, and
+$\mathcal K_0^\dagger\mathcal K_1$. These are three real equations for four real parameters, so we expect the solutions
+to form curves. There are also discrete choices, namely the order of the eigenvalues in \Cref{lem:outer} and the
+signs of the entries of $Q$, where a negative sign also changes the sign of a column of $L_0$ and of a row of $R_1$. We
+solve the equations by Newton's method from random frames and, close to gates such as Toffoli, with 50 digits. All
+circuit angles then follow from matrix factorizations, and every circuit is checked against its target.
+
+\emph{Tests.} For each of the 15{,}619 targets of \Cref{sec:numerics}, the program returned at most fifteen CNOTs with
+entry errors below $10^{-12}$. It again treats the gates of \Cref{sec:controlled} in closed form. The median time for Haar-random targets was $0.035$~s, compared with $0.020$~s for
+\Cref{alg:sixteen}. Some targets close to structured gates need many starts with 50 digits, and the slowest took about
+two minutes, compared with $5.7$~s for \Cref{alg:sixteen}.
+
+\emph{Open problem.} Is there a solution of the three conditions for every $U\in\U(8)$? \Cref{thm:fourteen} guarantees
+a circuit with fourteen CNOTs, but it says nothing about circuits of the form shown in \Cref{fig:fifteen}. The proof
+of \Cref{thm:sixteen} does not carry over, since the integer $N$ detects only the first two conditions. By the
+compactness argument used there, the unitaries for which a solution exists form a closed set. Any exceptions would
+therefore form an open set of positive measure. Because the method succeeded on all 2000 Haar-random targets, the Haar
+measure of the exceptions is below $0.15\%$ with a confidence of $95\%$. A proof that there are none would extend
+\Cref{thm:sixteen} to fifteen CNOTs.
+
+\section{Code}
+\label{app:code}
+
+The code is distributed with this manuscript, and all paths are relative to the top directory. The file
+\texttt{su8syn/sixteen.py} implements \Cref{alg:sixteen}, including the closed forms of \Cref{prop:eight} and
+\Cref{sec:controlled}, and \texttt{su8syn/fourteen.py} implements the search and certificate of \Cref{sec:search}. The
+variant of \Cref{app:fifteen} is in \texttt{su8syn/fifteen.py}. The directory \texttt{certificate/} holds the programs
+for \Cref{sec:fourteen}, and \texttt{tests/} holds a short test suite. The directory \texttt{scripts/} contains the
+benchmark programs \texttt{benchmark16.py}, \texttt{benchmark15.py}, \texttt{benchmark14.py}, \texttt{exceptional.py}
+for the test of the bisection alone, \texttt{list\_ranks.py} for the ranks in \Cref{sec:lists}, and
+\texttt{compare\_tahir.py} for \Cref{tab:compare}, which needs a copy of Qcircuits, together with the scripts that
+generate the tables, \Cref{fig:roots}, and \Cref{fig:runtime}. The README lists the commands. The synthesis and
+benchmark code depends on NumPy, SciPy, Qiskit, and mpmath, whereas \texttt{verify14.py} depends on Python alone and
+the other programs in \texttt{certificate/} on NumPy.
+
+\end{document}
