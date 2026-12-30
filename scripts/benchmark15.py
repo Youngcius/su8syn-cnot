@@ -11,7 +11,7 @@ import time
 import numpy as np
 from _common import RESULTS, run_all, workers
 from benchmark16 import jobs
-from su8syn import distance, synthesize15
+from su8cx import distance, synthesize15
 
 
 def run(job: tuple) -> dict:

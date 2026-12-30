@@ -226,12 +226,5 @@ __marimo__/
 # macOS
 .DS_Store
 
-# LaTeX build files; main.bbl and main.pdf are kept
-manuscript/*.aux
-manuscript/*.blg
-manuscript/*.fdb_latexmk
-manuscript/*.fls
-manuscript/*.log
-manuscript/*.out
-manuscript/*.synctex.gz
-manuscript/mainNotes.bib
+docs/
+

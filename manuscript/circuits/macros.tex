@@ -2,5 +2,17 @@
 % \mux{d}: an open square that selects the gate below (u: above) by the value of its wire, as a multiplexor does.
 \tikzset{muxnode/.style={draw,fill=white,shape=rectangle,minimum size=0.16cm,inner sep=0pt},
   circuitgroup/.style={dashed,rounded corners=2pt,inner xsep=1pt,inner ysep=2pt,draw=blue!50!black}}
+% Equal distances between the wires, whatever the gates on them, with the math axis of the line on the middle wire (three
+% wires) or halfway between the wires (two wires). The two sides of an equation then have their wires at equal heights.
+\newcommand{\wiresep}{2.2em}
+\tikzcdset{
+  three wires/.style={row sep={#1,between origins},
+    baseline={([yshift=-axis_height]\tikzcdmatrixname-2-1.center)}},
+  three wires/.default=\wiresep,
+  two wires/.style={row sep={#1,between origins},
+    baseline={([yshift=-axis_height]$(\tikzcdmatrixname-1-1.center)!0.5!(\tikzcdmatrixname-2-1.center)$)}},
+  two wires/.default=\wiresep}
+% Equal depth for circuits side by side, so that their captions are at equal heights.
+\newcommand{\circuitstrut}{\rule[-3.3em]{0pt}{0pt}}
 \NewExpandableDocumentCommand{\mux}{m}{|[muxnode]| {}\wire[#1]{q}}
 \newcommand{\grouplabel}[1]{\textcolor{blue!50!black}{#1}}

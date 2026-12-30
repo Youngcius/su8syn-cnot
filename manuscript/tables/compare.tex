@@ -4,12 +4,25 @@
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Targets & CNOTs & Time (s) & CNOTs & Time (s) \\
 \colrule
-Haar random & 16 & 0.020 & 17 & 0.012 \\
-Controlled by $a$ & 8 & 0.004 & 8 & 0.010 \\
+Haar random & 16 & 0.019 & 17 & 0.011 \\
+$\diag(\U(4),\U(4))$ & 8 & 0.005 & 8 & 0.009 \\
+\colrule
+\multicolumn{5}{l}{Structured gates of \Cref{tab:special}} \\
+\quad Toffoli & 6 & 0.011 & 17 & 0.010 \\
+\quad CCZ & 6 & 0.011 & 17 & 0.009 \\
+\quad Fredkin & 8 & 0.005 & 17 & 0.009 \\
+\quad Margolus & 8 & 0.008 & 17 & 0.009 \\
+\quad $\mathrm{SWAP}_{a,c}$ & 3 & 0.001 & 17 & 0.009 \\
+\quad Random $\U(4)_{a,b}$ & 3 & 0.001 & 17 & 0.011 \\
+\quad Random diagonal & 6 & 0.010 & 17 & 0.010 \\
+\quad QFT & 16 & 0.006 & 17 & 0.009 \\
+\quad Cyclic shift & 16 & 0.006 & 17 & 0.010 \\
+\quad Random $\mathrm{SO}(8)$ & 16 & 0.026 & 17 & 0.029 \\
+\quad Random permutations 1--3 & 16 & 0.037 & 17 & 0.011 \\
 \colrule
 \multicolumn{5}{l}{At a distance $\epsilon$ of $10^{-2}$ to $10^{-9}$ from} \\
-\quad the identity & 16 & 0.017 & 17 & 0.015 \\
-\quad Toffoli & 16 & 0.074 & 17 & 0.013 \\
-\quad Fredkin & 16 & 0.073 & 17 & 0.012 \\
+\quad the identity & 16 & 0.016 & 17 & 0.010 \\
+\quad Toffoli & 16 & 0.065 & 17 & 0.011 \\
+\quad Fredkin & 16 & 0.065 & 17 & 0.011 \\
 \end{tabular}
 \end{ruledtabular}

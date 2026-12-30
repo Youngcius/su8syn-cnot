@@ -1,16 +1,16 @@
 """A second computation of the mod-two degree of Theorem 2, with exact matrices for the endpoints and sheets.
 
-Appendix D of the manuscript. ``verify14.py`` decides by a parity whether a fixed path returns to the chosen lift;
+Appendix B of the manuscript. ``verify14.py`` decides by a parity whether a fixed path returns to the chosen lift;
 here the lift is read off matrices instead. Each reachable triple of transported local Pauli lines keeps the first
 product ``V_S`` that reached it, ``V_S° = I``. A transition multiplies by ``I + i P_x P_y`` on the left, without the
 factor ``1/sqrt(2)``, so that all entries stay Gaussian integers; they are below ``2^14`` in size and therefore exact
 in double precision, which the program checks after every product. For a transition ``W`` from ``V_S`` to ``S'``,
-``V_S'^† W`` is a positive multiple of ``ζ h`` with ``h`` local and ``ζ^8 = 1`` (Lemma 4). A nonzero Pauli
+``V_S'^† W`` is a positive multiple of ``ζ h`` with ``h`` local and ``ζ^8 = 1`` (Lemma 5). A nonzero Pauli
 coefficient ``z`` of it lies on a coordinate axis exactly when ``ζ^4 = 1``, the same sheet; otherwise
 ``|Re z| = |Im z| > 0``.
 
 The field is GF(256) with ``t^8 + t^4 + t^3 + t^2 + 1``, another than in ``verify14.py``, with the same six
-basis values ``1, t, ..., t^5``. The degree is read at every fixed point of both sheets: Lemma 6 gives the same
+basis values ``1, t, ..., t^5``. The degree is read at every fixed point of both sheets: Lemma 7 gives the same
 value at each, and it must be 1. Two variations of the circuit serve as controls and must give 0. Each has three
 CNOTs in a row on one pair, which with the gates between them make only a two-qubit unitary: 9 dimensions modulo
 local gates against the 12 of those steps, so the image has dimension below 54 and the degree is 0.

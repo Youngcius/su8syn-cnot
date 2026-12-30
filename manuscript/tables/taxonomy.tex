@@ -1,0 +1,17 @@
+\begin{ruledtabular}
+\begin{tabular}{lllrrrr}
+Status & Reason & Example & Patterns & Share (\%) & Classes & On a line \\
+\colrule
+Universal & No two in a row on one pair, \Cref{thm:lists} & \texttt{xyxyxyxyxyxyxy} & 24{,}576 & 0.51 & 2{,}080 & 2 \\
+ & One repetition, \Cref{cor:repetition} & \texttt{xxyxyxyxyxyxyx} & 159{,}744 & 3.34 & 13{,}344 & 26 \\
+ & Two repetitions, by \Cref{eq:pairing} & \texttt{xxyyxyxyxyxyxy} & 362{,}904 & 7.59 & 30{,}285 & 110 \\
+\colrule
+Not universal & \Cref{prop:excluded}(i) & \texttt{xxxyxyxyxyxyxy} & 3{,}255{,}993 & 68.07 & 271{,}674 & 15{,}164 \\
+ & \Cref{prop:excluded}(ii) & \texttt{xxyxxyxxyxyxyx} & 21{,}696 & 0.45 & 1{,}824 & 122 \\
+ & \Cref{prop:excluded}(iii), but not (ii) & \texttt{xxyxxyxyyxyyxy} & 960 & 0.02 & 84 & 14 \\
+\colrule
+Open & None of the above & \texttt{xxyyxxyyxxyyxx} & 957{,}096 & 20.01 & 80{,}019 & 946 \\
+\colrule
+All patterns &  &  & 4{,}782{,}969 & 100.00 & 399{,}310 & 16{,}384 \\
+\end{tabular}
+\end{ruledtabular}

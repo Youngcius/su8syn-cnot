@@ -1,10 +1,10 @@
-\begin{quantikz}[row sep=0.22cm,column sep=0.16cm]
+\begin{quantikz}[three wires,column sep=0.16cm]
 \lstick{$p$} & \gate{H} & \gate{z} & \\
 \lstick{$b$} & & \mux{u} & \\
 \lstick{$c$} & & \mux{u} &
 \end{quantikz}
 $=$
-\begin{quantikz}[row sep=0.22cm,column sep=0.16cm]
+\begin{quantikz}[three wires,column sep=0.16cm]
 & \ctrl{1}\gategroup[3,steps=2,style={circuitgroup}]{\grouplabel{$P$}} & \ctrl{2} &[0.16cm] \gate{H}
   &[0.16cm] \gate{z}\gategroup[3,steps=5,style={circuitgroup}]{\grouplabel{$J$}} & \targ{} & \gate{z} & \targ{} & \gate{z} & \\
 & \control{} & & & & & & \ctrl{-1} & & \\

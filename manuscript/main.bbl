@@ -1,368 +1,156 @@
-%apsrev4-2.bst 2019-01-14 (MD) hand-edited version of apsrev4-1.bst
-%Control: key (0)
-%Control: author (8) initials jnrlst
-%Control: editor formatted (1) identically to author
-%Control: production of article title (0) allowed
-%Control: page (0) single
-%Control: year (1) truncated
-%Control: production of eprint (0) enabled
-\begin{thebibliography}{29}%
-\makeatletter
-\providecommand \@ifxundefined [1]{%
- \@ifx{#1\undefined}
-}%
-\providecommand \@ifnum [1]{%
- \ifnum #1\expandafter \@firstoftwo
- \else \expandafter \@secondoftwo
- \fi
-}%
-\providecommand \@ifx [1]{%
- \ifx #1\expandafter \@firstoftwo
- \else \expandafter \@secondoftwo
- \fi
-}%
-\providecommand \natexlab [1]{#1}%
-\providecommand \enquote  [1]{``#1''}%
-\providecommand \bibnamefont  [1]{#1}%
-\providecommand \bibfnamefont [1]{#1}%
-\providecommand \citenamefont [1]{#1}%
-\providecommand \href@noop [0]{\@secondoftwo}%
-\providecommand \href [0]{\begingroup \@sanitize@url \@href}%
-\providecommand \@href[1]{\@@startlink{#1}\@@href}%
-\providecommand \@@href[1]{\endgroup#1\@@endlink}%
-\providecommand \@sanitize@url [0]{\catcode `\\12\catcode `\$12\catcode
-  `\&12\catcode `\#12\catcode `\^12\catcode `\_12\catcode `\%12\relax}%
-\providecommand \@@startlink[1]{}%
-\providecommand \@@endlink[0]{}%
-\providecommand \url  [0]{\begingroup\@sanitize@url \@url }%
-\providecommand \@url [1]{\endgroup\@href {#1}{\urlprefix }}%
-\providecommand \urlprefix  [0]{URL }%
-\providecommand \Eprint [0]{\href }%
-\providecommand \doibase [0]{https://doi.org/}%
-\providecommand \selectlanguage [0]{\@gobble}%
-\providecommand \bibinfo  [0]{\@secondoftwo}%
-\providecommand \bibfield  [0]{\@secondoftwo}%
-\providecommand \translation [1]{[#1]}%
-\providecommand \BibitemOpen [0]{}%
-\providecommand \bibitemStop [0]{}%
-\providecommand \bibitemNoStop [0]{.\EOS\space}%
-\providecommand \EOS [0]{\spacefactor3000\relax}%
-\providecommand \BibitemShut  [1]{\csname bibitem#1\endcsname}%
-\let\auto@bib@innerbib\@empty
-%</preamble>
-\bibitem [{\citenamefont {Vidal}\ and\ \citenamefont
-  {Dawson}(2004)}]{vidal2004universal}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {G.}~\bibnamefont
-  {Vidal}}\ and\ \bibinfo {author} {\bibfnamefont {C.~M.}\ \bibnamefont
-  {Dawson}},\ }\bibfield  {title} {\bibinfo {title} {Universal quantum circuit
-  for two-qubit transformations with three controlled-{NOT} gates},\ }\href
-  {https://doi.org/10.1103/PhysRevA.69.010301} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {69}},\ \bibinfo
-  {pages} {010301} (\bibinfo {year} {2004})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Shende}\ \emph
-  {et~al.}(2004{\natexlab{a}})\citenamefont {Shende}, \citenamefont {Markov},\
-  and\ \citenamefont {Bullock}}]{shende2004minimal}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.~V.}\ \bibnamefont
-  {Shende}}, \bibinfo {author} {\bibfnamefont {I.~L.}\ \bibnamefont {Markov}},\
-  and\ \bibinfo {author} {\bibfnamefont {S.~S.}\ \bibnamefont {Bullock}},\
-  }\bibfield  {title} {\bibinfo {title} {Minimal universal two-qubit
-  controlled-{NOT}-based circuits},\ }\href
-  {https://doi.org/10.1103/PhysRevA.69.062321} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {69}},\ \bibinfo
-  {pages} {062321} (\bibinfo {year} {2004}{\natexlab{a}})}\BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Dong}\ and\ \citenamefont
-  {Fan}(2026)}]{dong2026exact}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {Z.}~\bibnamefont
-  {Dong}}\ and\ \bibinfo {author} {\bibfnamefont {X.}~\bibnamefont {Fan}},\
-  }\href {https://doi.org/10.5281/zenodo.25332391} {\bibinfo {title} {The exact
-  {CNOT} count for three-qubit unitaries}},\ \bibinfo {howpublished} {Zenodo}
-  (\bibinfo {year} {2026}),\ \bibinfo {note} {version V1}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{QIQCOP Zoo}}(2026)}]{qiqcop}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{QIQCOP Zoo}}},\
-  }\href@noop {} {\bibinfo {title} {Exact {CNOT} count for arbitrary
-  three-qubit unitaries}},\ \bibinfo {howpublished}
-  {\url{https://qiqc-op.com/problem/op_8cd24cb9148d9dab/}} (\bibinfo {year}
-  {2026})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{OpenRSI Physics
-  Commons}}(2026)}]{physicscommons3515}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{OpenRSI Physics
-  Commons}}},\ }\href@noop {} {\bibinfo {title} {{PC-90405}: What is the exact
-  worst-case {CNOT} count for synthesizing an arbitrary three-qubit
-  unitary?}},\ \bibinfo {howpublished}
-  {\url{https://github.com/OpenRSI-Foundation/physics-commons/issues/3515}}
-  (\bibinfo {year} {2026})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Shende}\ \emph {et~al.}(2006)\citenamefont {Shende},
-  \citenamefont {Bullock},\ and\ \citenamefont {Markov}}]{shende2006synthesis}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.~V.}\ \bibnamefont
-  {Shende}}, \bibinfo {author} {\bibfnamefont {S.~S.}\ \bibnamefont
-  {Bullock}},\ and\ \bibinfo {author} {\bibfnamefont {I.~L.}\ \bibnamefont
-  {Markov}},\ }\bibfield  {title} {\bibinfo {title} {Synthesis of quantum-logic
-  circuits},\ }\href {https://doi.org/10.1109/TCAD.2005.855930} {\bibfield
-  {journal} {\bibinfo  {journal} {IEEE Trans. Comput.-Aided Des. Integr.
-  Circuits Syst.}\ }\textbf {\bibinfo {volume} {25}},\ \bibinfo {pages} {1000}
-  (\bibinfo {year} {2006})},\ \Eprint {https://arxiv.org/abs/quant-ph/0406176}
-  {arXiv:quant-ph/0406176} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Krol}\ and\ \citenamefont
-  {Al-Ars}(2024)}]{krol2024beyond}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~M.}\ \bibnamefont
-  {Krol}}\ and\ \bibinfo {author} {\bibfnamefont {Z.}~\bibnamefont {Al-Ars}},\
-  }\bibfield  {title} {\bibinfo {title} {Beyond quantum {Shannon}
-  decomposition: Circuit construction for $n$-qubit gates based on block-{ZXZ}
-  decomposition},\ }\href {https://doi.org/10.1103/PhysRevApplied.22.034019}
-  {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. Appl.}\ }\textbf
-  {\bibinfo {volume} {22}},\ \bibinfo {pages} {034019} (\bibinfo {year}
-  {2024})},\ \Eprint {https://arxiv.org/abs/2403.13692} {arXiv:2403.13692}
-  \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Kang}\ and\ \citenamefont
-  {Oh}(2026)}]{kang2026quantum}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.-G.}\ \bibnamefont
-  {Kang}}\ and\ \bibinfo {author} {\bibfnamefont {H.}~\bibnamefont {Oh}},\
-  }\href@noop {} {\bibinfo {title} {Quantum circuit synthesis for unitaries via
-  the quantum multiplicative inverse eigenvalue problem}} (\bibinfo {year}
-  {2026}),\ \bibinfo {note} {v2},\ \Eprint {https://arxiv.org/abs/2611.37362}
-  {arXiv:2611.37362} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Tahir}(2026)}]{tahir2026qcircuits}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {Y.}~\bibnamefont
-  {Tahir}},\ }\href@noop {} {\bibinfo {title} {{Qcircuits}}},\ \bibinfo
-  {howpublished} {\url{https://github.com/heyitsshoz/Qcircuits}, commit
-  ac6c4fb6e9} (\bibinfo {year} {2026})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Ashhab}\ \emph {et~al.}(2022)\citenamefont {Ashhab},
-  \citenamefont {Yamamoto}, \citenamefont {Yoshihara},\ and\ \citenamefont
-  {Semba}}]{ashhab2022numerical}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
-  {Ashhab}}, \bibinfo {author} {\bibfnamefont {N.}~\bibnamefont {Yamamoto}},
-  \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont {Yoshihara}},\ and\
-  \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Semba}},\ }\bibfield
-  {title} {\bibinfo {title} {Numerical analysis of quantum circuits for state
-  preparation and unitary operator synthesis},\ }\href
-  {https://doi.org/10.1103/PhysRevA.106.022426} {\bibfield  {journal} {\bibinfo
-   {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {106}},\ \bibinfo
-  {pages} {022426} (\bibinfo {year} {2022})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Ashhab}\ \emph {et~al.}(2024)\citenamefont {Ashhab},
-  \citenamefont {Yoshihara}, \citenamefont {Tsuji}, \citenamefont {Sato},\ and\
-  \citenamefont {Semba}}]{ashhab2024quantum}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
-  {Ashhab}}, \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont {Yoshihara}},
-  \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont {Tsuji}}, \bibinfo
-  {author} {\bibfnamefont {M.}~\bibnamefont {Sato}},\ and\ \bibinfo {author}
-  {\bibfnamefont {K.}~\bibnamefont {Semba}},\ }\bibfield  {title} {\bibinfo
-  {title} {Quantum circuit synthesis via a random combinatorial search},\
-  }\href {https://doi.org/10.1103/PhysRevA.109.052605} {\bibfield  {journal}
-  {\bibinfo  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {109}},\
-  \bibinfo {pages} {052605} (\bibinfo {year} {2024})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Wierichs}\ \emph {et~al.}(2025)\citenamefont
-  {Wierichs}, \citenamefont {Kottmann},\ and\ \citenamefont
-  {Killoran}}]{wierichs2025unitary}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
-  {Wierichs}}, \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Kottmann}},\
-  and\ \bibinfo {author} {\bibfnamefont {N.}~\bibnamefont {Killoran}},\
-  }\href@noop {} {\bibinfo {title} {Unitary synthesis with optimal brick wall
-  circuits}} (\bibinfo {year} {2025}),\ \Eprint
-  {https://arxiv.org/abs/2511.16736} {arXiv:2511.16736} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Gomathi}\ and\ \citenamefont
-  {Meiburg}(2026)}]{gomathi2026gradient}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Gomathi}}\ and\ \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Meiburg}},\ }\href@noop {} {\bibinfo {title} {Gradient descent reliably
-  finds depth- and gate-optimal circuits for generic unitaries}} (\bibinfo
-  {year} {2026}),\ \Eprint {https://arxiv.org/abs/2601.03123}
-  {arXiv:2601.03123} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Yu}\ and\ \citenamefont
-  {Qian}(2026)}]{yu2026sixteen}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.-M.}\ \bibnamefont
-  {Yu}}\ and\ \bibinfo {author} {\bibfnamefont {Q.}~\bibnamefont {Qian}},\
-  }\href@noop {} {\bibinfo {title} {Sixteen {CNOTs} suffice for every
-  three-qubit unitary and sharp 8-{CNOT} block-diagonal synthesis}},\ \bibinfo
-  {howpublished} {OpenRSI Physics Commons, issue 3670; materials at
-  \url{https://github.com/hmyuuu/OP/tree/8596949070c9e2fdd0e3a5340af78e0176e99520/problems/PC-090405-three-qubit-16-cnot-synthesis}}
-  (\bibinfo {year} {2026})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Davis}\ \emph {et~al.}(2020)\citenamefont {Davis},
-  \citenamefont {Smith}, \citenamefont {Tudor}, \citenamefont {Sen},
-  \citenamefont {Siddiqi},\ and\ \citenamefont {Iancu}}]{davis2020towards}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {M.~G.}\ \bibnamefont
-  {Davis}}, \bibinfo {author} {\bibfnamefont {E.}~\bibnamefont {Smith}},
-  \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont {Tudor}}, \bibinfo
-  {author} {\bibfnamefont {K.}~\bibnamefont {Sen}}, \bibinfo {author}
-  {\bibfnamefont {I.}~\bibnamefont {Siddiqi}},\ and\ \bibinfo {author}
-  {\bibfnamefont {C.}~\bibnamefont {Iancu}},\ }\bibfield  {title} {\bibinfo
-  {title} {Towards optimal topology aware quantum circuit synthesis},\ }in\
-  \href {https://doi.org/10.1109/QCE49297.2020.00036} {\emph {\bibinfo
-  {booktitle} {2020 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}}}\ (\bibinfo {year} {2020})\ pp.\ \bibinfo {pages}
-  {223--234}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Smith}\ \emph {et~al.}(2023)\citenamefont {Smith},
-  \citenamefont {Davis}, \citenamefont {Larson}, \citenamefont {Younis},
-  \citenamefont {Oftelie}, \citenamefont {Lavrijsen},\ and\ \citenamefont
-  {Iancu}}]{smith2023leap}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
-  {Smith}}, \bibinfo {author} {\bibfnamefont {M.~G.}\ \bibnamefont {Davis}},
-  \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Larson}}, \bibinfo
-  {author} {\bibfnamefont {E.}~\bibnamefont {Younis}}, \bibinfo {author}
-  {\bibfnamefont {L.~B.}\ \bibnamefont {Oftelie}}, \bibinfo {author}
-  {\bibfnamefont {W.}~\bibnamefont {Lavrijsen}},\ and\ \bibinfo {author}
-  {\bibfnamefont {C.}~\bibnamefont {Iancu}},\ }\bibfield  {title} {\bibinfo
-  {title} {{LEAP}: Scaling numerical optimization based synthesis using an
-  incremental approach},\ }\href {https://doi.org/10.1145/3548693} {\bibfield
-  {journal} {\bibinfo  {journal} {ACM Trans. Quantum Comput.}\ }\textbf
-  {\bibinfo {volume} {4}},\ \bibinfo {pages} {1} (\bibinfo {year} {2023})},\
-  \Eprint {https://arxiv.org/abs/2106.11246} {arXiv:2106.11246} \BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Younis}\ \emph {et~al.}(2021)\citenamefont {Younis},
-  \citenamefont {Iancu}, \citenamefont {Lavrijsen}, \citenamefont {Davis},\
-  and\ \citenamefont {Smith}}]{bqskit}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
-  {Younis}}, \bibinfo {author} {\bibfnamefont {C.~C.}\ \bibnamefont {Iancu}},
-  \bibinfo {author} {\bibfnamefont {W.}~\bibnamefont {Lavrijsen}}, \bibinfo
-  {author} {\bibfnamefont {M.}~\bibnamefont {Davis}},\ and\ \bibinfo {author}
-  {\bibfnamefont {E.}~\bibnamefont {Smith}},\ }\href
-  {https://doi.org/10.11578/dc.20210603.2} {\bibinfo {title} {{Berkeley Quantum
-  Synthesis Toolkit (BQSKit) v1}}} (\bibinfo {year} {2021})\BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Madden}\ and\ \citenamefont
-  {Simonetto}(2022)}]{madden2022best}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {L.}~\bibnamefont
-  {Madden}}\ and\ \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Simonetto}},\ }\bibfield  {title} {\bibinfo {title} {Best approximate
-  quantum compiling problems},\ }\href {https://doi.org/10.1145/3505181}
-  {\bibfield  {journal} {\bibinfo  {journal} {ACM Trans. Quantum Comput.}\
-  }\textbf {\bibinfo {volume} {3}},\ \bibinfo {pages} {1} (\bibinfo {year}
-  {2022})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Guo}\ \emph {et~al.}(2026)\citenamefont {Guo},
-  \citenamefont {Dai},\ and\ \citenamefont {Chen}}]{guo2026seven}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Guo}}, \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont {Dai}},\ and\
-  \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Chen}},\ }\href
-  {https://doi.org/10.5281/zenodo.25436418} {\bibinfo {title} {Seven two-qubit
-  gates are optimal for fixed three-qubit architectures}},\ \bibinfo
-  {howpublished} {Zenodo} (\bibinfo {year} {2026})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Paige}\ and\ \citenamefont
-  {Wei}(1994)}]{paige1994history}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.~C.}\ \bibnamefont
-  {Paige}}\ and\ \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont {Wei}},\
-  }\bibfield  {title} {\bibinfo {title} {History and generality of the {CS}
-  decomposition},\ }\href {https://doi.org/10.1016/0024-3795(94)90446-4}
-  {\bibfield  {journal} {\bibinfo  {journal} {Linear Algebra Appl.}\ }\textbf
-  {\bibinfo {volume} {208--209}},\ \bibinfo {pages} {303} (\bibinfo {year}
-  {1994})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Shende}\ \emph
-  {et~al.}(2004{\natexlab{b}})\citenamefont {Shende}, \citenamefont {Bullock},\
-  and\ \citenamefont {Markov}}]{shende2004recognizing}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.~V.}\ \bibnamefont
-  {Shende}}, \bibinfo {author} {\bibfnamefont {S.~S.}\ \bibnamefont
-  {Bullock}},\ and\ \bibinfo {author} {\bibfnamefont {I.~L.}\ \bibnamefont
-  {Markov}},\ }\bibfield  {title} {\bibinfo {title} {Recognizing small-circuit
-  structure in two-qubit operators},\ }\href
-  {https://doi.org/10.1103/PhysRevA.70.012310} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {70}},\ \bibinfo
-  {pages} {012310} (\bibinfo {year} {2004}{\natexlab{b}})},\ \Eprint
-  {https://arxiv.org/abs/quant-ph/0308045} {arXiv:quant-ph/0308045}
-  \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Javadi-Abhari}\ \emph {et~al.}(2024)\citenamefont
-  {Javadi-Abhari}, \citenamefont {Treinish}, \citenamefont {Krsulich},
-  \citenamefont {Wood}, \citenamefont {Lishman}, \citenamefont {Gacon},
-  \citenamefont {Martiel}, \citenamefont {Nation}, \citenamefont {Bishop},
-  \citenamefont {Cross}, \citenamefont {Johnson},\ and\ \citenamefont
-  {Gambetta}}]{javadi2024quantum}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Javadi-Abhari}}, \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
-  {Treinish}}, \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Krsulich}},
-  \bibinfo {author} {\bibfnamefont {C.~J.}\ \bibnamefont {Wood}}, \bibinfo
-  {author} {\bibfnamefont {J.}~\bibnamefont {Lishman}}, \bibinfo {author}
-  {\bibfnamefont {J.}~\bibnamefont {Gacon}}, \bibinfo {author} {\bibfnamefont
-  {S.}~\bibnamefont {Martiel}}, \bibinfo {author} {\bibfnamefont {P.~D.}\
-  \bibnamefont {Nation}}, \bibinfo {author} {\bibfnamefont {L.~S.}\
-  \bibnamefont {Bishop}}, \bibinfo {author} {\bibfnamefont {A.~W.}\
-  \bibnamefont {Cross}}, \bibinfo {author} {\bibfnamefont {B.~R.}\ \bibnamefont
-  {Johnson}},\ and\ \bibinfo {author} {\bibfnamefont {J.~M.}\ \bibnamefont
-  {Gambetta}},\ }\href@noop {} {\bibinfo {title} {Quantum computing with
-  {Qiskit}}} (\bibinfo {year} {2024}),\ \Eprint
-  {https://arxiv.org/abs/2405.08810} {arXiv:2405.08810} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Cohen}\ and\ \citenamefont
-  {Yu}(2013)}]{cohen2013all}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.~M.}\ \bibnamefont
-  {Cohen}}\ and\ \bibinfo {author} {\bibfnamefont {L.}~\bibnamefont {Yu}},\
-  }\bibfield  {title} {\bibinfo {title} {All unitaries having operator
-  {Schmidt} rank 2 are controlled unitaries},\ }\href
-  {https://doi.org/10.1103/PhysRevA.87.022329} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {87}},\ \bibinfo
-  {pages} {022329} (\bibinfo {year} {2013})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Shende}\ and\ \citenamefont
-  {Markov}(2009)}]{shende2009cnot}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.~V.}\ \bibnamefont
-  {Shende}}\ and\ \bibinfo {author} {\bibfnamefont {I.~L.}\ \bibnamefont
-  {Markov}},\ }\bibfield  {title} {\bibinfo {title} {On the {CNOT}-cost of
-  {TOFFOLI} gates},\ }\href {https://doi.org/10.26421/QIC8.5-6-8} {\bibfield
-  {journal} {\bibinfo  {journal} {Quantum Inf. Comput.}\ }\textbf {\bibinfo
-  {volume} {9}},\ \bibinfo {pages} {461} (\bibinfo {year} {2009})},\ \Eprint
-  {https://arxiv.org/abs/0803.2316} {arXiv:0803.2316} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Milnor}\ and\ \citenamefont
-  {Stasheff}(1974)}]{milnor1974characteristic}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.~W.}\ \bibnamefont
-  {Milnor}}\ and\ \bibinfo {author} {\bibfnamefont {J.~D.}\ \bibnamefont
-  {Stasheff}},\ }\href {https://doi.org/10.1515/9781400881826} {\emph {\bibinfo
-  {title} {Characteristic Classes}}}\ (\bibinfo  {publisher} {Princeton
-  University Press},\ \bibinfo {address} {Princeton},\ \bibinfo {year}
-  {1974})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Bauer}(2019)}]{bauer2019characteristic}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {T.}~\bibnamefont
-  {Bauer}},\ }\href@noop {} {\bibinfo {title} {Characteristic classes in
-  topology, geometry, and algebra}} (\bibinfo {year} {2019}),\ \bibinfo {note}
-  {lecture notes, KTH, Sections 5.1--5.2,
-  \url{https://www.math.kth.se/math/GRU/2018.2019/char_class/characteristic-classes.pdf}}\BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Absil}\ \emph {et~al.}(2005)\citenamefont {Absil},
-  \citenamefont {Mahony},\ and\ \citenamefont
-  {Andrews}}]{absil2005convergence}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {P.-A.}\ \bibnamefont
-  {Absil}}, \bibinfo {author} {\bibfnamefont {R.}~\bibnamefont {Mahony}},\ and\
-  \bibinfo {author} {\bibfnamefont {B.}~\bibnamefont {Andrews}},\ }\bibfield
-  {title} {\bibinfo {title} {Convergence of the iterates of descent methods for
-  analytic cost functions},\ }\href {https://doi.org/10.1137/040605266}
-  {\bibfield  {journal} {\bibinfo  {journal} {SIAM J. Optim.}\ }\textbf
-  {\bibinfo {volume} {16}},\ \bibinfo {pages} {531} (\bibinfo {year}
-  {2005})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{The mpmath development team}}(2023)}]{mpmath}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{The mpmath development
-  team}}},\ }\href@noop {} {\bibinfo {title} {mpmath: a {Python} library for
-  arbitrary-precision floating-point arithmetic, version 1.3.0}},\ \bibinfo
-  {howpublished} {\url{https://mpmath.org}} (\bibinfo {year}
-  {2023})\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Virtanen}\ \emph {et~al.}(2020)\citenamefont
-  {Virtanen} \emph {et~al.}}]{virtanen2020scipy}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
-  {Virtanen}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {{SciPy}
-  1.0: fundamental algorithms for scientific computing in {Python}},\ }\href
-  {https://doi.org/10.1038/s41592-019-0686-2} {\bibfield  {journal} {\bibinfo
-  {journal} {Nat. Methods}\ }\textbf {\bibinfo {volume} {17}},\ \bibinfo
-  {pages} {261} (\bibinfo {year} {2020})}\BibitemShut {NoStop}%
-\end{thebibliography}%
+\begin{thebibliography}{10}
+
+\bibitem{vidal2004universal}
+G.~Vidal and C.~M. Dawson.
+\newblock ``Universal quantum circuit for two-qubit transformations with three controlled-{NOT} gates''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.69.010301}{Phys. Rev. A {\bf 69}, 010301}~(2004).
+
+\bibitem{shende2004minimal}
+Vivek~V. Shende, Igor~L. Markov, and Stephen~S. Bullock.
+\newblock ``Minimal universal two-qubit controlled-{NOT}-based circuits''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.69.062321}{Phys. Rev. A {\bf 69}, 062321}~(2004).
+
+\bibitem{dong2026exact}
+Ziyuan Dong and Xiang Fan.
+\newblock ``The exact {CNOT} count for three-qubit unitaries''.
+\newblock \href{https://doi.org/10.5281/zenodo.25332391}{Zenodo}~(2026).
+\newblock Version V1.
+
+\bibitem{qiqcop}
+{QIQCOP Zoo}.
+\newblock ``Exact {CNOT} count for arbitrary three-qubit unitaries''.
+\newblock \url{https://qiqc-op.com/problem/op_8cd24cb9148d9dab/}~(2026).
+
+\bibitem{physicscommons3515}
+{OpenRSI Physics Commons}.
+\newblock ``{PC-90405}: What is the exact worst-case {CNOT} count for synthesizing an arbitrary three-qubit unitary?''.
+\newblock \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/3515}~(2026).
+
+\bibitem{shende2006synthesis}
+Vivek~V. Shende, Stephen~S. Bullock, and Igor~L. Markov.
+\newblock ``Synthesis of quantum-logic circuits''.
+\newblock \href{https://dx.doi.org/10.1109/TCAD.2005.855930}{IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst. {\bf 25}, 1000--1010}~(2006).
+\newblock  \href{http://arxiv.org/abs/quant-ph/0406176}{arXiv:quant-ph/0406176}.
+
+\bibitem{krol2024beyond}
+Anna~M. Krol and Zaid Al-Ars.
+\newblock ``Beyond quantum {Shannon} decomposition: Circuit construction for $n$-qubit gates based on block-{ZXZ} decomposition''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevApplied.22.034019}{Phys. Rev. Appl. {\bf 22}, 034019}~(2024).
+\newblock  \href{http://arxiv.org/abs/2403.13692}{arXiv:2403.13692}.
+
+\bibitem{kang2026quantum}
+Chan-Gu Kang and Hakjoo Oh.
+\newblock ``Quantum circuit synthesis for unitaries via the quantum multiplicative inverse eigenvalue problem''~(2026).
+\newblock  \href{http://arxiv.org/abs/2611.37362}{arXiv:2611.37362}.
+
+\bibitem{tahir2026qcircuits}
+Yusuf Tahir.
+\newblock ``{Qcircuits}''.
+\newblock \url{https://github.com/heyitsshoz/Qcircuits}~(2026).
+
+\bibitem{ashhab2022numerical}
+Sahel Ashhab, Naoki Yamamoto, Fumiki Yoshihara, and Kouichi Semba.
+\newblock ``Numerical analysis of quantum circuits for state preparation and unitary operator synthesis''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.106.022426}{Phys. Rev. A {\bf 106}, 022426}~(2022).
+
+\bibitem{ashhab2024quantum}
+Sahel Ashhab, Fumiki Yoshihara, Miwako Tsuji, Mitsuhisa Sato, and Kouichi Semba.
+\newblock ``Quantum circuit synthesis via a random combinatorial search''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.109.052605}{Phys. Rev. A {\bf 109}, 052605}~(2024).
+
+\bibitem{davis2020towards}
+Marc~G. Davis, Ethan Smith, Ana Tudor, Koushik Sen, Irfan Siddiqi, and Costin Iancu.
+\newblock ``Towards optimal topology aware quantum circuit synthesis''.
+\newblock In 2020 IEEE International Conference on Quantum Computing and Engineering (QCE).
+\newblock \href{https://dx.doi.org/10.1109/QCE49297.2020.00036}{Pages 223--234}.
+\newblock ~(2020).
+
+\bibitem{smith2023leap}
+Ethan Smith, Marc~G. Davis, Jeffrey Larson, Ed~Younis, Lindsay~Bassman Oftelie, Wim Lavrijsen, and Costin Iancu.
+\newblock ``{LEAP}: Scaling numerical optimization based synthesis using an incremental approach''.
+\newblock \href{https://dx.doi.org/10.1145/3548693}{ACM Trans. Quantum Comput. {\bf 4}, 1--23}~(2023).
+\newblock  \href{http://arxiv.org/abs/2106.11246}{arXiv:2106.11246}.
+
+\bibitem{bqskit}
+Ed~Younis, Costin~C. Iancu, Wim Lavrijsen, Marc Davis, and Ethan Smith.
+\newblock ``{Berkeley Quantum Synthesis Toolkit (BQSKit) v1}''.
+\newblock \href{https://doi.org/10.11578/dc.20210603.2}{doi:10.11578/dc.20210603.2}~(2021).
+
+\bibitem{wierichs2025unitary}
+David Wierichs, Korbinian Kottmann, and Nathan Killoran.
+\newblock ``Unitary synthesis with optimal brick wall circuits''~(2025).
+\newblock  \href{http://arxiv.org/abs/2511.16736}{arXiv:2511.16736}.
+
+\bibitem{gomathi2026gradient}
+Janani Gomathi and Alex Meiburg.
+\newblock ``Gradient descent reliably finds depth- and gate-optimal circuits for generic unitaries''~(2026).
+\newblock  \href{http://arxiv.org/abs/2601.03123}{arXiv:2601.03123}.
+
+\bibitem{yu2026sixteen}
+Huai-Ming Yu and Qingyun Qian.
+\newblock ``Sixteen {CNOTs} suffice for every three-qubit unitary and sharp 8-{CNOT} block-diagonal synthesis''.
+\newblock OpenRSI Physics Commons, issue 3670; materials at \url{https://github.com/hmyuuu/OP/tree/346ab61caf141deacd4c04be4ad96c7b925935ab/problems/PC-090405-three-qubit-16-cnot-synthesis}~(2026).
+
+\bibitem{madden2022best}
+Liam Madden and Andrea Simonetto.
+\newblock ``Best approximate quantum compiling problems''.
+\newblock \href{https://dx.doi.org/10.1145/3505181}{ACM Trans. Quantum Comput. {\bf 3}, 1--29}~(2022).
+
+\bibitem{yang2026su8syncnot}
+Zhaohui Yang.
+\newblock ``Three-qubit unitary synthesis with {CNOT} gates''.
+\newblock \url{https://github.com/Youngcius/su8syn-cnot}~(2026).
+
+\bibitem{paige1994history}
+C.~C. Paige and M.~Wei.
+\newblock ``History and generality of the {CS} decomposition''.
+\newblock \href{https://dx.doi.org/10.1016/0024-3795(94)90446-4}{Linear Algebra Appl. {\bf 208--209}, 303--326}~(1994).
+
+\bibitem{shende2004recognizing}
+Vivek~V. Shende, Stephen~S. Bullock, and Igor~L. Markov.
+\newblock ``Recognizing small-circuit structure in two-qubit operators''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.70.012310}{Phys. Rev. A {\bf 70}, 012310}~(2004).
+\newblock  \href{http://arxiv.org/abs/quant-ph/0308045}{arXiv:quant-ph/0308045}.
+
+\bibitem{cohen2013all}
+Scott~M. Cohen and Li~Yu.
+\newblock ``All unitaries having operator {Schmidt} rank 2 are controlled unitaries''.
+\newblock \href{https://dx.doi.org/10.1103/PhysRevA.87.022329}{Phys. Rev. A {\bf 87}, 022329}~(2013).
+
+\bibitem{shende2009cnot}
+Vivek~V. Shende and Igor~L. Markov.
+\newblock ``On the {CNOT}-cost of {TOFFOLI} gates''.
+\newblock \href{https://dx.doi.org/10.26421/QIC8.5-6-8}{Quantum Inf. Comput. {\bf 9}, 461--486}~(2009).
+\newblock  \href{http://arxiv.org/abs/0803.2316}{arXiv:0803.2316}.
+
+\bibitem{milnor1974characteristic}
+John~W. Milnor and James~D. Stasheff.
+\newblock ``Characteristic classes''.
+\newblock \href{https://dx.doi.org/10.1515/9781400881826}{Princeton University Press}. Princeton~(1974).
+
+\bibitem{bauer2019characteristic}
+Tilman Bauer.
+\newblock ``Characteristic classes in topology, geometry, and algebra''~(2019).
+\newblock Lecture notes, KTH, Sections 5.1--5.2, \url{https://www.math.kth.se/math/GRU/2018.2019/char_class/characteristic-classes.pdf}.
+
+\bibitem{virtanen2020scipy}
+Pauli Virtanen et~al.
+\newblock ``{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}''.
+\newblock \href{https://dx.doi.org/10.1038/s41592-019-0686-2}{Nat. Methods {\bf 17}, 261--272}~(2020).
+
+\bibitem{javadi2024quantum}
+Ali Javadi-Abhari, Matthew Treinish, Kevin Krsulich, Christopher~J. Wood, Jake Lishman, Julien Gacon, Simon Martiel, Paul~D. Nation, Lev~S. Bishop, Andrew~W. Cross, Blake~R. Johnson, and Jay~M. Gambetta.
+\newblock ``Quantum computing with {Qiskit}''~(2024).
+\newblock  \href{http://arxiv.org/abs/2405.08810}{arXiv:2405.08810}.
+
+\bibitem{mpmath}
+{The mpmath development team}.
+\newblock ``mpmath: a {Python} library for arbitrary-precision floating-point arithmetic, version 1.3.0''.
+\newblock \url{https://mpmath.org}~(2023).
+
+\bibitem{absil2005convergence}
+P.-A. Absil, R.~Mahony, and B.~Andrews.
+\newblock ``Convergence of the iterates of descent methods for analytic cost functions''.
+\newblock \href{https://dx.doi.org/10.1137/040605266}{SIAM J. Optim. {\bf 16}, 531--547}~(2005).
+
+\end{thebibliography}

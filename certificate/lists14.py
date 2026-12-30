@@ -14,13 +14,16 @@ have three CNOTs in a row on one pair (those that do reach only a set of measure
 halves of seven, the sums over both halves are vectors over the states, and the numbers are their products.
 
 Writes ``results/lists14.txt``: one representative, under permutations of the qubits and reversal, of the lists for
-which some number is 1. The letters x, y, z are the pairs (0, 1), (1, 2), (0, 2). Needs NumPy. For the lists of
-Theorem 3 alone, ``nonrepeating14.py`` is shorter.
+which some number is 1. The letters x, y, z are the pairs (0, 1), (1, 2), (0, 2). Needs NumPy. Corollary 1 rests on this
+program; for the lists of Theorem 3 alone, ``nonrepeating14.py`` is shorter. The program uses one bit of each number,
+which decides between 0 and 1. With ``--check`` it also confirms that all numbers are 0 or 1, as they must be, which
+takes about four minutes more.
 """
 
 from __future__ import annotations
 
 import itertools
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -126,7 +129,16 @@ def main():
             euler = TABLE[euler][v]
     # a number e(o) s in {0, 1} is the trace of kappa s, and the trace of kappa a b is bilinear in the bits of a and b
     kappa = next(k for k in range(64) if trace(TABLE[k][inv[euler]]) == 1)
-    form = np.array([[trace(TABLE[kappa][TABLE[1 << i][1 << j]]) for j in range(6)] for i in range(6)])
+
+    def bilinear(k):
+        return np.array([[trace(TABLE[k][TABLE[1 << i][1 << j]]) for j in range(6)] for i in range(6)], np.float32)
+
+    # with --check: s is 0 or 1 / e(o) if and only if the traces of k s vanish for the five k of a basis of this space
+    others, spanned = [], {0}
+    for k in range(1, 64) if "--check" in sys.argv else ():
+        if trace(TABLE[k][inv[euler]]) == 0 and k not in spanned:
+            others.append(k)
+            spanned |= {k ^ v for v in spanned}
     front = [w for w in words(HALF) if w[0] == 0]  # the first pair is (0, 1), by symmetry
     rear = [w[::-1] for w in words(HALF)]  # from the last step on
     with ProcessPoolExecutor(8) as pool:
@@ -135,9 +147,11 @@ def main():
     halves = f"{len(front)} x {len(rear)} halves"
     print(f"e(o) = {euler}, {SIZE} states, {halves}, {time.perf_counter() - start:.0f} s", flush=True)
 
-    # the six bits of every element, and for the front halves the bits after multiplication by the form
+    # The six bits of every element, and for the front halves the bits after multiplication by the form. The products
+    # below add 6 * 13440 = 80640 zeros and ones, which is exact in single precision, as it is far below 2^24.
     bits = np.array([[a >> i & 1 for i in range(6)] for a in range(64)], dtype=np.float32)
-    formed = bits @ form.astype(np.float32) % 2
+    formed = bits @ bilinear(kappa) % 2
+    checks = [bits @ bilinear(k) % 2 for k in others]
     found = np.zeros((len(front), len(rear)), bool)
     count = 0
     for s, two in enumerate(CLASSES):
@@ -145,6 +159,9 @@ def main():
         for r, one in enumerate(CLASSES):
             if len(one) + len(two) == 2:
                 found |= (formed[left[:, r]].reshape(len(front), -1) @ b) % 2 == 1
+                for table in checks:
+                    if ((table[left[:, r]].reshape(len(front), -1) @ b) % 2).any():
+                        raise ArithmeticError("a number is not 0 or 1")
                 count += 1
     print(f"{count} classes, {time.perf_counter() - start:.0f} s", flush=True)
 

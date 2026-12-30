@@ -329,7 +329,7 @@ def synthesize(unitary, seed=None, starts: int = 24, precise: int = 300) -> Quan
     first tensor factor. Newton's method runs from ``starts`` random frames in double precision and then, if needed,
     from ``precise`` more in 50 digits. The metadata of the circuit holds the route and the number of starts.
     ``RuntimeError`` if no circuit with an error below 1e-12 is found."""
-    unitary = np.asarray(unitary, dtype=complex)
+    unitary = base.checked(unitary)
     rng = np.random.default_rng(seed)
 
     def finish(sub, order, route, start=0):

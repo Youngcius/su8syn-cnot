@@ -1,11 +1,11 @@
-\begin{quantikz}[row sep=0.22cm,column sep=0.18cm]
+\begin{quantikz}[three wires,column sep=0.18cm]
 \lstick{$p$} & & \targ{} & & \\
-\lstick{$b$} & \gate[2]{T} & \ctrl{-1} & \gate[2]{T'} & \\
+\lstick{$b$} & \gate[2]{T\vphantom{()}} & \ctrl{-1} & \gate[2]{T'\vphantom{()}} & \\
 \lstick{$c$} & & & &
 \end{quantikz}
 $=$
-\begin{quantikz}[row sep=0.22cm,column sep=0.18cm]
+\begin{quantikz}[three wires,column sep=0.18cm]
 & & \targ{} & & & \\
-& \gate[2]{D(t)T} & \ctrl{-1} & \gate[2]{D(-t)} & \gate[2]{T'} & \\
+& \gate[2]{D(t)T} & \ctrl{-1} & \gate[2]{D(-t)} & \gate[2]{T'\vphantom{()}} & \\
 & & & & &
 \end{quantikz}

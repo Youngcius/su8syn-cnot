@@ -5,7 +5,7 @@ The circuit is fixed: ``rz ry rz`` on every qubit, then 14 times a CNOT, on the 
 behind it. These are 65 angles, ``W: R^65 -> SU(8)``. Any circuit with these CNOTs has this form up to
 a phase, and they reach every unitary up to a phase: Theorem 2 of the manuscript in ``manuscript/``, whose
 pattern ``(bc ab)^7`` this is with ``a, b, c`` the qubits 0, 1, 2; also Dong and Fan,
-doi:10.5281/zenodo.25332391. Those proofs give no angles. This is how they are found (Section IV).
+doi:10.5281/zenodo.25332391. Those proofs give no angles. This is how they are found (Appendix C).
 
 1. Search. ``g(x) = |W(x) - V|^2 / 8`` is minimized from random angles by damped Gauss-Newton steps
    with an Armijo condition. A start is given up after a number of steps that grows with the starts.
@@ -17,13 +17,15 @@ doi:10.5281/zenodo.25332391. Those proofs give no angles. This is how they are f
 
 Why the search ends, with probability one, for every target ``V`` and every accuracy, in exact
 arithmetic: ``W`` reaches ``V`` times an eighth root of unity, which is drawn at random as well. For
-the right one ``g``, which is analytic, has a zero ``z``. By the inequality of Lojasiewicz
-``|grad g| >= c g^s`` with ``s < 1`` near ``z``. The steps have a bounded angle to ``-grad g`` and
-satisfy the Armijo condition, so ``g`` falls by at least a constant times ``|grad g| |step|``, and the
-length of all steps together is at most a constant times ``g(start)^(1 - s)``. Hence the iterates of
-every start in some ball around ``z`` stay near ``z`` and converge to a zero of ``grad g``, where ``g``
-is zero by the inequality. A random start is in the ball with positive probability, and the number of
-steps that it is given exceeds any bound in the end.
+the right one ``g``, which is analytic, has a zero ``z`` in the cube from which the starts are drawn, as
+a turn by 2π only changes the sign of ``W``. By the inequality of Lojasiewicz ``|grad g| >= c g^s`` with
+``s < 1`` near ``z``. The damping stays bounded, because ``grad g`` is Lipschitz and a large damping thus
+always passes the Armijo test. So the steps have a bounded angle to ``-grad g`` and at least a fixed
+multiple of its length. By the Armijo condition ``g`` falls by at least a constant times
+``|grad g| |step|``, and the length of all steps together is at most a constant times
+``g(start)^(1 - s)``. Hence the iterates of every start in some ball around ``z`` stay near ``z`` and
+converge to a zero of ``grad g``, where ``g`` is zero by the inequality. A random start is in the ball
+with positive probability, and the number of steps that it is given exceeds any bound in the end.
 
 For all targets but a set of measure zero the Jacobian has rank 63 at every solution (Sard), and then
 the certificate succeeds as well. Neither statement bounds the time.
@@ -36,6 +38,8 @@ from dataclasses import dataclass
 import mpmath
 import numpy as np
 import scipy.linalg
+
+from .sixteen import checked
 
 _PAULI = {
     "i": np.eye(2),
@@ -97,17 +101,21 @@ def _evaluate(x: np.ndarray, goal: np.ndarray) -> tuple[float, np.ndarray, np.nd
     return value, -(_TRACE @ m.reshape(64)).imag, (_TRACE @ turned.reshape(65, 64).T).real.T / 2
 
 
-def _descend(x: np.ndarray, goal: np.ndarray, steps: int, damping: float = 0.1) -> tuple[float, np.ndarray]:
+def _descend(
+    x: np.ndarray, goal: np.ndarray, steps: int, accuracy: float, damping: float = 0.1
+) -> tuple[float, np.ndarray]:
+    """Damped Gauss-Newton steps from ``x``. Ends early where the gradient is tiny but ``g`` is not, at a local minimum
+    for example. This cannot happen close to a solution, where ``g`` is below 1e-10."""
     value, r, jacobian = _evaluate(x, goal)
     for _ in range(steps):
         half_gradient = jacobian @ r
-        if np.linalg.norm(r) < 1e-14 or np.linalg.norm(half_gradient) < 1e-10 < value:
+        if np.linalg.norm(r) < min(1e-14, accuracy / 100) or np.linalg.norm(half_gradient) < 1e-10 < value:
             break
         step = -np.linalg.solve(jacobian @ jacobian.T + damping * np.eye(65), half_gradient)
         trial = _evaluate(x + step, goal)
         if trial[0] <= value + 1e-4 * 2 * half_gradient @ step or (value < 1e-20 and trial[0] <= value):
             x, (value, r, jacobian), damping = x + step, trial, max(damping / 5, 1e-13)
-        elif value < 1e-24 or damping > 1e8:
+        elif value < accuracy**2 or damping > 1e8:
             break
         else:
             damping *= 4
@@ -124,11 +132,11 @@ def _magnify(x: np.ndarray, goal: np.ndarray, accuracy: float) -> tuple[float, n
         return base @ scipy.linalg.expm(s / last * rest)
 
     s = max(0.05, 2 * last)
-    value, x = _descend(x, target(s), 600)
+    value, x = _descend(x, target(s), 600, accuracy)
     slope, ratio = np.zeros(65), 0.5
     while value < accuracy**2 and s > last:
         following = max(ratio * s, last)
-        value, y = _descend(x + slope * (following - s), target(following), 40, damping=1e-3 * following**2)
+        value, y = _descend(x + slope * (following - s), target(following), 40, accuracy, damping=1e-3 * following**2)
         if value < accuracy**2:
             slope, x, s, ratio = (y - x) / (following - s), y, following, max(0.8 * ratio, 0.1)
         elif ratio < 0.95:
@@ -167,28 +175,33 @@ def matrix(angles: np.ndarray) -> np.ndarray:
     return product @ FIXED
 
 
-def synthesize(target: np.ndarray, seed=None, accuracy: float = 1e-12) -> Result:
-    """Angles for any 8x8 unitary, up to its global phase. Ends with probability one."""
+def synthesize(target: np.ndarray, seed=None, accuracy: float = 1e-12, max_starts: int | None = None) -> Result:
+    """Angles for any 8x8 unitary, up to its global phase, with ``|W - V| < sqrt(8) accuracy``. Without ``max_starts``
+    it ends with probability one; with it, ``RuntimeError`` if that many random starts do not suffice."""
+    if accuracy < 1e-14:
+        raise ValueError("double precision does not reach this accuracy; certify14 gives angles with more digits")
     rng = np.random.default_rng(seed)
-    left, _, right = np.linalg.svd(np.asarray(target, dtype=complex))
+    left, _, right = np.linalg.svd(checked(target))
     unitary = left @ right
     unitary = unitary / np.linalg.det(unitary) ** (1 / 8)
     start = 0
-    while True:
+    while max_starts is None or start < max_starts:
         start += 1
         lift = unitary * np.exp(1j * np.pi / 4 * rng.integers(8))
         goal = lift @ FIXED.conj().T
-        value, x = _descend(rng.uniform(-np.pi, np.pi, 65), goal, steps=150 + 10 * start)
+        value, x = _descend(rng.uniform(-np.pi, np.pi, 65), goal, 150 + 10 * start, accuracy)
         if accuracy**2 <= value < 1e-3:
             value, x = _magnify(x, goal, accuracy)
         if value < accuracy**2:
             if _same(x, lift):
                 return Result(np.remainder(x + np.pi, 2 * np.pi) - np.pi, lift, start)
             return _exact_turns(x, lift, start)
+    raise RuntimeError(f"no solution found with {max_starts} random starts")
 
 
 def _same(x, lift) -> bool:
-    return np.abs(matrix(np.remainder(x + np.pi, 2 * np.pi) - np.pi) - lift).max() < 1e-6
+    """Whether the angles, reduced to [-π, π), still give ``lift`` and not ``-lift``."""
+    return np.vdot(matrix(np.remainder(x + np.pi, 2 * np.pi) - np.pi), lift).real > 0
 
 
 def _exact_turns(x, lift, start) -> Result:
@@ -242,6 +255,13 @@ def _mp_goal(unitary):
     return [[u[i, j] for j in range(8)] for i in range(8)]
 
 
+def rank(result: Result) -> int:
+    """The number of singular values of the Jacobian at the solution that exceed 1e-6 times the largest."""
+    jacobian = _evaluate(result.angles, result.unitary @ FIXED.conj().T)[2]
+    values = np.linalg.svd(jacobian, compute_uv=False)
+    return int((values > 1e-6 * values[0]).sum())
+
+
 def certify(result: Result, digits: int = 40):
     """A distance within which an exact solution is proved to be, and its angles to ``digits`` digits.
 
@@ -254,6 +274,12 @@ def certify(result: Result, digits: int = 40):
     with ``P_k`` the turned axis of angle ``k``. If the inequality does not hold, the angles are corrected
     with many digits and it is tried again. Returns ``None`` if it never holds, as where ``J`` is singular.
     """
+    proof = certificate(result, digits)
+    return None if proof is None else proof[:2]
+
+
+def certificate(result: Result, digits: int = 40):
+    """As :func:`certify`, with a third entry, the left sides of the two inequalities, which are at most 1/2."""
     with mpmath.workdps(digits + 15):
         given = [mpmath.mpf(float(a)) for a in result.angles]
         x, goal = list(given), _mp_goal(result.unitary)
@@ -276,6 +302,7 @@ def certify(result: Result, digits: int = 40):
             step = [-mpmath.fdot(row, residual) for row in rows]
             radius = 2 * norm(step)
             slope = defect + size * (1.5 * distance + mpmath.mpf(63) / 4 * radius)
+            sides = float(slope), float(distance + 4 * radius)
             proved = slope <= 0.5 and distance + 4 * radius <= 0.5
             if proved:
                 break
@@ -289,7 +316,7 @@ def certify(result: Result, digits: int = 40):
                 x[k] += s
             residual, _, _ = _mp_system(x, goal)
             step = [-mpmath.fdot(row, residual) for row in rows]
-        return float(radius), [mpmath.nstr(a, digits) for a in x]
+        return float(radius), [mpmath.nstr(a, digits) for a in x], sides
 
 
 if __name__ == "__main__":

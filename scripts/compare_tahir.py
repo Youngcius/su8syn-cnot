@@ -25,7 +25,7 @@ import scipy.linalg
 from _common import RESULTS, run_all, workers
 from benchmark16 import jobs
 from qiskit import QuantumCircuit, transpile
-from su8syn import distance, synthesize16
+from su8cx import distance, synthesize16
 from targets import haar
 
 

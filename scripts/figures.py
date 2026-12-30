@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 FIGURES = ROOT / "manuscript" / "figures"
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from su8syn import sixteen  # noqa: E402
+from su8cx import sixteen  # noqa: E402
 from targets import haar  # noqa: E402
 
 
-def _times(name: str, column: str) -> np.ndarray:
+def _times(name: str) -> np.ndarray:
     with open(ROOT / "results" / name) as file:
-        return np.sort([float(r[column]) for r in csv.DictReader(file) if r["kind"] == "haar"])
+        return np.sort([float(r["seconds"]) for r in csv.DictReader(file) if r["kind"] == "haar"])
 
 
 def roots(seed: int = 34, lift: int = 0, steps: int = 1500) -> None:
@@ -67,13 +67,12 @@ def roots(seed: int = 34, lift: int = 0, steps: int = 1500) -> None:
 def runtime() -> None:
     figure, axes = plt.subplots(figsize=(3.4, 2.4), constrained_layout=True)
     curves = [
-        ("sixteen.csv", "seconds", "Algorithm 1 (16 CNOTs)", "#1f5aa6", "-"),
-        ("fourteen.csv", "seconds", "Fourteen-CNOT search", "#b8420f", "-"),
-        ("fourteen.csv", "certify_seconds", "Its certificate", "#b8420f", "--"),
+        ("sixteen.csv", "Algorithm 1", "#1f5aa6"),
+        ("adaptive.csv", "Search-based synthesis", "#b8420f"),
     ]
-    for name, column, label, color, style in curves:
-        times = _times(name, column)
-        axes.step(times, np.arange(1, len(times) + 1) / len(times), where="post", color=color, ls=style, lw=1.1,
+    for name, label, color in curves:
+        times = _times(name)
+        axes.step(times, np.arange(1, len(times) + 1) / len(times), where="post", color=color, lw=1.1,
                   label=f"{label}, {len(times)} targets")  # fmt: skip
     axes.set_xscale("log")
     axes.set_xlabel("Time per target (s), one core")

@@ -32,13 +32,12 @@ import itertools
 import numpy as np
 import scipy.linalg
 from qiskit import QuantumCircuit
-from qiskit.circuit.library import CXGate
 from qiskit.quantum_info import Operator
-from qiskit.synthesis import OneQubitEulerDecomposer, TwoQubitBasisDecomposer, TwoQubitWeylDecomposition
+
+from .two_qubit import PAULIS, _single, synthesize_2q_to_cx
 
 I2, I4 = np.eye(2), np.eye(4)
-PAULIS = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]], dtype=complex)
-CX, CZ = CXGate().to_matrix(), np.diag([1.0, 1, 1, -1])
+CZ = np.diag([1.0, 1, 1, -1])
 YY = np.kron(PAULIS[1], PAULIS[1])
 ZZ_PHASES = np.array([1, -1, -1, 1])
 SIGNS = np.array([[1, 1, 1, 1], [1, 1, -1, -1], [1, -1, -1, 1], [1, -1, 1, -1]])  # 1, (-1)^b, (-1)^(b+c), (-1)^c
@@ -47,9 +46,6 @@ QUATERNIONS = [I2 + 0j, *(1j * PAULIS)]
 _EPS = np.array([[0, 1], [-1, 0]])
 SIX = np.array([np.kron(s @ _EPS, _EPS) for s in PAULIS] + [1j * np.kron(_EPS, s @ _EPS) for s in PAULIS])
 PIVOTS = [[p] + [q for q in range(3) if q != p] for p in range(3)]
-_EULER = OneQubitEulerDecomposer("U")
-_CNOTS = TwoQubitBasisDecomposer(CXGate())
-_WITH = (_CNOTS.decomp0, _CNOTS.decomp1, _CNOTS.decomp2_supercontrolled, _CNOTS.decomp3_supercontrolled)
 
 
 def _wrap(x):
@@ -112,13 +108,18 @@ def _paired_root(matrix: np.ndarray):
 # --- Two-qubit gates ------------------------------------------------------------------------------------------------
 
 
+def _sines(gate: np.ndarray) -> np.ndarray:
+    """Three sines of half sums of eigenphases with the product ``Im tr X / 4``, for ``det X = 1``."""
+    t = np.angle(np.linalg.eigvals(gate))
+    return np.sin([(t[0] + t[1]) / 2, (t[0] + t[2]) / 2, (t[1] + t[2]) / 2])
+
+
 def _twist(gate: np.ndarray, root: complex) -> tuple[float, float]:
     """``Im tr(T J T^t J) / 4`` for ``T = gate / √root``, ``root² = det`` and ``J = Y⊗Y``. It is zero if and only if the
     gate takes two CNOTs (Shende, Bullock and Markov). As ``sin 2α sin 2β sin 2γ`` of the canonical parameters it stays
-    accurate where two of them are small. The second value is ``|γ|``, the least of them."""
-    weyl = TwoQubitWeylDecomposition(gate, fidelity=None)
-    sign = np.sign((np.exp(2j * weyl.global_phase) * np.conj(root)).real)
-    return sign * np.prod(np.sin(2 * np.array([weyl.a, weyl.b, weyl.c]))), abs(weyl.c)
+    accurate where two of them are small. The second value is the least of the three sines."""
+    sines = _sines(gate @ YY @ gate.T @ YY / root)
+    return np.prod(sines), np.abs(sines).min()
 
 
 def _zz_angle(gate: np.ndarray, h: float = 0.1) -> float:
@@ -130,36 +131,15 @@ def _zz_angle(gate: np.ndarray, h: float = 0.1) -> float:
     for _ in range(3):  # the twist is a multiple of sin 2(t - t0); two values give t0
         (now, least), (then, _) = _twist(_zz(t) @ gate, root), _twist(_zz(t + h) @ gate, root)
         cosine = (then - now * np.cos(2 * h)) / np.sin(2 * h)
-        if least < 1e-15 or cosine == 0:
+        if least < 2e-15 or cosine == 0:
             break
         t -= 0.5 * np.arctan(now / cosine)
     return t
 
 
-def _single(circuit: QuantumCircuit, matrix: np.ndarray, qubit: int) -> None:
-    """A single-qubit unitary, as a ``UGate``."""
-    theta, phi, lam, phase = _EULER.angles_and_phase(matrix)
-    circuit.u(theta, phi, lam, qubit)
-    circuit.global_phase += phase
-
-
 def _pair(circuit: QuantumCircuit, matrix: np.ndarray, most: int) -> None:
-    """A two-qubit unitary on ``b, c`` with the fewest CNOTs, at most ``most``. Calling Qiskit's decomposer itself would
-    round the canonical parameters: it accepts a gate infidelity of 1e-9."""
-    weyl = TwoQubitWeylDecomposition(matrix, fidelity=None)
-    for decompose in _WITH[: most + 1]:
-        gates = [np.asarray(gate) for gate in decompose(weyl)]  # on c, b, then again after each CNOT
-        layers = [np.kron(b, c) for c, b in zip(gates[::2], gates[1::2], strict=True)]
-        product = layers[0]
-        for layer in layers[1:]:
-            product = layer @ CX @ product
-        overlap = np.vdot(product, matrix)
-        if abs(overlap) > 1 and np.abs(product * overlap / abs(overlap) - matrix).max() < 5e-14:
-            break
-    for k in range(0, len(gates), 2):
-        if k:
-            circuit.cx(2, 1)
-        _single(circuit, gates[k], 2), _single(circuit, gates[k + 1], 1)
+    """A two-qubit unitary on ``b, c`` with the fewest CNOTs, at most ``most``."""
+    circuit.compose(synthesize_2q_to_cx(matrix, most), [1, 2], inplace=True)
 
 
 def _z(circuit: QuantumCircuit, t: float) -> None:
@@ -201,12 +181,6 @@ def _planes(rotation: np.ndarray) -> list[np.ndarray]:
     return [plane for _, plane in sorted(planes, key=lambda item: item[0])]
 
 
-def _imaginary_trace(gate: np.ndarray) -> float:
-    """``Im tr X / 4`` for ``det X = 1``, as a product of sines of three eigenphases."""
-    t = np.angle(np.linalg.eigvals(gate))
-    return np.sin((t[0] + t[1]) / 2) * np.sin((t[0] + t[2]) / 2) * np.sin((t[1] + t[2]) / 2)
-
-
 def _common_zero(functions, size: int) -> np.ndarray:
     """A unit vector at which homogeneous linear functions vanish. They are evaluated on a basis that contains the
     vector found before, twice more than exact arithmetic would need, because they are accurate where they are small."""
@@ -232,7 +206,7 @@ def _multiplexor(k0: np.ndarray, k1: np.ndarray) -> tuple[list[np.ndarray], floa
     phase = np.linalg.det(k0.conj().T @ k1) ** 0.25
     relative = k0.conj().T @ k1 / phase
     # R1 = n·σ on b such that X = K0^† K1 R1 has a real trace: X keeps a plane and turns two others
-    n = _common_zero(lambda v: [_imaginary_trace(relative @ np.kron(_dot(v), I2))], 3)
+    n = _common_zero(lambda v: [np.prod(_sines(relative @ np.kron(_dot(v), I2)))], 3)
     x = relative @ np.kron(_dot(n), I2)
     kept, *turned = _planes(np.einsum("jab,ac,kcd,bd->jk", SIX.conj(), x, SIX, x, optimize=True).real / 4)
     # e is on b and orthogonal to the plane kept; S2 is spanned by its projections on the two others
@@ -716,10 +690,19 @@ def _candidates(unitary: np.ndarray, rng: np.random.Generator):
             yield route, point
 
 
+def checked(unitary) -> np.ndarray:
+    """The target as a complex array. ``ValueError`` if it is not an 8x8 unitary to an accuracy of 1e-10, the largest
+    error that is accepted for a circuit."""
+    unitary = np.asarray(unitary, dtype=complex)
+    if unitary.shape != (8, 8) or not np.abs(unitary.conj().T @ unitary - np.eye(8)).max() < 1e-10:
+        raise ValueError("the target is not a unitary 8x8 matrix")
+    return unitary
+
+
 def synthesize(unitary, seed=None, draws: int = 60) -> QuantumCircuit:
     """A circuit of at most 16 CNOTs and of single-qubit gates whose matrix is ``unitary`` up to a phase; qubit 0 is
     the first tensor factor. Its metadata says which way it was made. ``RuntimeError`` if the error exceeds 1e-10."""
-    unitary = np.asarray(unitary, dtype=complex)
+    unitary = checked(unitary)
     rng = np.random.default_rng(seed)
     best, least = None, np.inf
 

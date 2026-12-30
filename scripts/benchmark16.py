@@ -13,7 +13,7 @@ import time
 
 import numpy as np
 from _common import RESULTS, run_all, workers
-from su8syn import distance, synthesize16
+from su8cx import distance, synthesize16
 from targets import NEAR_BASES, haar, near, special, structured
 
 EPSILONS = (1e-2, 1e-3, 1e-5, 1e-7, 1e-9, 1e-12)

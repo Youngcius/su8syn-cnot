@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from su8syn import distance, fifteen, sixteen, synthesize15  # noqa: E402
+from su8cx import distance, fifteen, sixteen, synthesize15  # noqa: E402
 from targets import NEAR_BASES, haar, near, special, structured  # noqa: E402
 
 

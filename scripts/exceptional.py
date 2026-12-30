@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 from _common import RESULTS, run_all, workers
-from su8syn import distance
-from su8syn.sixteen import PIVOTS, _bisection, _circuit, _index, _orthogonal, _permute, _points, _polish, _random
+from su8cx import distance
+from su8cx.sixteen import PIVOTS, _bisection, _circuit, _index, _orthogonal, _permute, _points, _polish, _random
 from targets import NEAR_BASES, haar, near
 
 EPSILONS = (1e-2, 1e-3, 1e-5, 1e-7, 1e-9)

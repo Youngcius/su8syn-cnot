@@ -1,0 +1,41 @@
+% The classification of all patterns as nested sets, with the counts of scripts/taxonomy.py. Every box is a set and
+% contains the boxes inside it. Red: not universal, amber: open, green: universal.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  set/.style={rounded corners=2.5pt,line width=0.5pt},
+  no/.style={set,draw=red!65!black,fill=red!65!black!9},
+  open/.style={set,draw=orange!80!black,fill=orange!15},
+  yes/.style={set,draw=green!45!black,fill=green!45!black!#1},
+  unknown/.style={set,draw=black!75,dashed,line width=0.7pt},
+  left/.style={anchor=base west,inner sep=0pt},
+  right/.style={anchor=base east,inner sep=0pt}]
+\def\width{14.8}\def\row{0.66}\def\side{0.24}\def\foot{0.15}
+% \nestedset{depth}{style}{name}{size}
+\newcommand{\nestedset}[4]{
+  \draw[#2] (#1*\side,-#1*\row) rectangle (\width-#1*\side,-8*\row-7*\foot+#1*\foot);
+  \node[left] at (#1*\side+0.2,-#1*\row-0.43) {#3};
+  \node[right] at (6.3,-#1*\row-0.43) {#4};}
+% \difference{depth}{status}{number}{reason}: the patterns of the set outside the next solid box
+\newcommand{\difference}[4]{
+  \node[left] at (6.95,-#1*\row-0.43) {\textbf{#2}};
+  \node[right] at (10.9,-#1*\row-0.43) {#3};
+  \node[left] at (11.12,-#1*\row-0.43) {#4};}
+\node[left] at (0.2,0.15) {Set};
+\node[right] at (6.3,0.15) {Size};
+\node[left] at (6.95,0.15) {Of these, outside the next solid box};
+\nestedset{0}{no}{All patterns}{$4{,}782{,}969$}
+\nestedset{1}{no}{No three in a row}{$1{,}526{,}976$}
+\nestedset{2}{open}{Not excluded}{$1{,}504{,}320$}
+\nestedset{3}{unknown}{All universal patterns, $\mathcal U$}{unknown}
+\nestedset{4}{yes=10}{Proved universal}{$547{,}224$}
+\nestedset{5}{yes=17}{At most one repetition}{$184{,}320$}
+\nestedset{6}{yes=24}{No two in a row}{$24{,}576$}
+\nestedset{7}{yes=32}{Dong and Fan \cite{dong2026exact}}{$12$}
+\difference{0}{Not universal}{$3{,}255{,}993$}{\Cref{prop:excluded}(i)}
+\difference{1}{Not universal}{$22{,}656$}{\Cref{prop:excluded}(ii), (iii)}
+\difference{2}{Open}{$957{,}096$}{no proof either way}
+\difference{4}{Universal}{$362{,}904$}{\Cref{eq:pairing}}
+\difference{5}{Universal}{$159{,}744$}{\Cref{cor:repetition}}
+\difference{6}{Universal}{$24{,}564$}{\Cref{thm:lists}}
+\difference{7}{Universal}{$12$}{\Cref{thm:fourteen}}
+\end{tikzpicture}
