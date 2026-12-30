@@ -1,7 +1,0 @@
-\begin{quantikz}[three wires,column sep=0.2cm]
-\lstick{$p$} & \gate{f_x^\dagger} & &[0.16cm] \gate{z}\gategroup[3,steps=5,style={circuitgroup}]{\grouplabel{$J_r^\dagger$}} & \targ{}
-  & \gate{z} & \targ{} & \gate{z} &[0.16cm] \gate{H} & \mux{d} & \gate{H}
-  &[0.16cm] \gate{z}\gategroup[3,steps=5,style={circuitgroup}]{\grouplabel{$J_\ell$}} & \targ{} & \gate{z} & \targ{} & \gate{z} &[0.16cm] & \gate{f_y^\dagger} & \\
-\lstick{$b$} & & \gate[2]{E_r^\dagger} & & \ctrl{-1} & & & & & \gate[2]{\mathcal K_s} & & & & & \ctrl{-1} & & \gate[2]{E_\ell} & & \\
-\lstick{$c$} & & & & & & \ctrl{-2} & & & & & & \ctrl{-2} & & & & & &
-\end{quantikz}

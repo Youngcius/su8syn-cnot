@@ -1,22 +1,16 @@
-# Three-Qubit Unitary Synthesis with CNOT gates
+# Three-Qubit Unitary Synthesis with CNOTs
 
-[![Python](https://img.shields.io/badge/python-3.10+-blue)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10+-3776AB?logo=python&logoColor=FFD43B)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-green?logo=opensourceinitiative&logoColor=white&color=3DA639)](./LICENSE)  [![arXiv](https://img.shields.io/badge/arXiv-#-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/#)
 
-Code for the paper *On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates*. <!-- TODO: link to arXiv -->
 
-Exact synthesis of a three-qubit unitary takes 14 CNOTs in the worst case, as proved by [Dong and Fan](https://doi.org/10.5281/zenodo.25332391). This repository contains
+
+
+Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates](https://arxiv.org/abs/#)*. <!-- TODO: link to arXiv -->
+
+This repository mainly contains
 
 - a **constructive algorithm** that synthesizes any three-qubit unitary with at most 16 CNOTs, without fitting circuit angles, and
 - **computer-checked certificates** for which patterns of 14 CNOTs are universal, i.e., reach every three-qubit unitary.
-
-
-## Installation
-
-```bash
-git clone https://github.com/Youngcius/su8syn-cnot.git
-cd su8syn-cnot
-pip install -r requirements.txt
-```
 
 
 ## Usage
@@ -26,7 +20,7 @@ from scipy.stats import unitary_group
 from su8cx import distance, synthesize16
 
 target = unitary_group.rvs(8)
-circuit = synthesize16(target)      # a Qiskit QuantumCircuit
+circuit = synthesize16(target)      # a Qiskit QuantumCircuit instance
 
 circuit.count_ops()["cx"]           # 16
 distance(circuit, target)           # largest entry error, up to a global phase
@@ -47,7 +41,11 @@ from qiskit.quantum_info import Operator
 
 circuit = synthesize16(Operator(CCXGate()).reverse_qargs().data)
 Operator(circuit).equiv(CCXGate())  # True
+circuit.draw('mpl')
 ```
+
+![](results/ccx.svg)
+
 
 
 ## Reproducing the results
@@ -74,11 +72,7 @@ See the docstring of each script for details.
 ## Citation
 
 ```bibtex
-@article{yang2026three,
-  title={On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates},
-  author={Yang, Zhaohui and Zhang, Ruiyun and Liu, Yingjian and Xie, Yuan},
-  year={2026}
-}
+...
 ```
 
 
