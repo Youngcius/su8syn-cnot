@@ -1,11 +1,10 @@
 # Three-Qubit Unitary Synthesis with CNOTs
 
-[![Python](https://img.shields.io/badge/python-3.10+-3776AB?logo=python&logoColor=FFD43B)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-green?logo=opensourceinitiative&logoColor=white&color=3DA639)](./LICENSE)  [![arXiv](https://img.shields.io/badge/arXiv-#-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/#)
+[![Python](https://img.shields.io/badge/python-3.10+-3776AB?logo=python&logoColor=FFD43B)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-green?logo=opensourceinitiative&logoColor=white&color=3DA639)](./LICENSE)  [![arXiv](https://img.shields.io/badge/arXiv-2612.49110-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.49110)
 
 
 
-
-Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates](https://arxiv.org/abs/#)*. <!-- TODO: link to arXiv -->
+Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates](https://arxiv.org/abs/2612.49110)*. <!-- TODO: link to arXiv -->
 
 This repository mainly contains
 
@@ -48,6 +47,32 @@ circuit.draw('mpl')
 
 
 
+## Key Results
+
+### 16-CNOT constructive synthesis
+
+| Target | CNOTs |
+| :--- | ---: |
+| Identity | 0 |
+| Toffoli | 6 |
+| CCZ | 6 |
+| Fredkin | 8 |
+| Margolus | 8 |
+| SWAP<sub>a,c</sub> | 3 |
+| Random U(2)<sup>⊗3</sup> | 0 |
+| Random U(4)<sub>a,b</sub> | 3 |
+| Random diag(U(4), U(4)) | 8 |
+| U(2)<sup>⊗3</sup> · CCX · U(2)<sup>⊗3</sup> | 8 |
+| U(4)<sub>b,c</sub> · CCX<sub>a,b,c</sub> | 8 |
+| Random diagonal | 6 |
+| Random SO(8) | 16 |
+| Random permutation | 16 |
+
+### Universality and Classification of 14-CNOT patterns
+
+![Classification of all 3^14 = 4,782,969 patterns of 14 CNOTs](results/taxonomy.svg)
+
+
 ## Reproducing the results
 
 ```bash
@@ -72,7 +97,12 @@ See the docstring of each script for details.
 ## Citation
 
 ```bibtex
-...
+@article{yang2026problem,
+  title={On the Problem of Three-Qubit Unitary Synthesis with {CNOT} Gates},
+  author={Yang, Zhaohui and Zhang, Ruiyun and Liu, Yingjian and Xie, Yuan},
+  journal={arXiv preprint arXiv:2612.49110},
+  year={2026}
+}
 ```
 
 
