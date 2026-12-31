@@ -36,12 +36,13 @@ SPECIAL_LABELS = {
     "random real orthogonal": r"Random $\mathrm{SO}(8)$",
     "random permutation 1": "Random permutation 1",
     "random permutation 2": "Random permutation 2",
-    "random permutation 3": "Random permutation 3",
+    "block-diagonal permutation": "Block-diagonal permutation",
 }
 
 #: The structured targets in the comparison with Qcircuits, a selection of those above.
 COMPARED = ("Toffoli", "CCZ", "Fredkin", "Margolus", "SWAP of qubits 0 and 2", "random gate on qubits 0, 1",
-            "random diagonal", "QFT", "cyclic shift of the qubits", "random real orthogonal")  # fmt: skip
+            "random diagonal", "block-diagonal permutation", "QFT", "cyclic shift of the qubits",
+            "random real orthogonal")  # fmt: skip
 
 
 def _read(name: str) -> list[dict]:
@@ -156,7 +157,7 @@ def compare(sixteen: list[dict], tahir: list[dict]) -> str:
     block = [r"\multicolumn{5}{l}{Structured gates of \Cref{tab:special}}"]
     exact = [[r for r in rows if r["kind"] == "special"] for rows in (sixteen, seventeen)]
     named = [(SPECIAL_LABELS[name], (name,)) for name in COMPARED]
-    named.append(("Random permutations 1--3", tuple(f"random permutation {k}" for k in (1, 2, 3))))
+    named.append(("Random permutations 1, 2", ("random permutation 1", "random permutation 2")))
     for label, names in named:
         ours, other = ([r for r in rows if r["name"] in names] for rows in exact)
         block.append(rf"\quad {label} & {cells(ours)} & {cells(other)}")

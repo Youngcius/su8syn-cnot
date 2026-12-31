@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Three-qubit synthesis explorer</title>
+<style>
+:root { color-scheme: light; --ink: #14161a; --soft: #5c6270; --line: #d9dce3; --blue: #002d9c; --tint: 0, 45, 156; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  display: grid; grid-template: auto minmax(0, 1fr) / 272px minmax(0, 1fr); }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px 24px;
+  color: #fff; background: var(--blue); }
+h1 { margin: 0 auto 0 0; font-size: 22px; line-height: 1.2; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+label { display: flex; align-items: center; gap: 8px; }
+input[type=number] { width: 9.5em; height: 38px; padding: 0 10px; font: inherit; color: var(--ink); background: #fff;
+  border: 0; border-radius: 4px; }
+input[type=number]:read-only { color: #fff; background: rgba(255, 255, 255, .16); }
+input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: #fff; }
+button { font: inherit; cursor: pointer; }
+header button { height: 38px; padding: 0 22px; font-weight: 600; color: var(--blue); background: #fff; border: 0;
+  border-radius: 4px; }
+:focus-visible { outline: 3px solid #ff832b; outline-offset: 2px; }
+nav { overflow-y: auto; padding: 18px 12px; border-right: 1px solid var(--line); }
+nav h2 { margin: 0 12px 6px; font-size: 14px; color: var(--soft); }
+nav h2:not(:first-child) { margin-top: 20px; }
+nav button { display: block; width: 100%; padding: 6px 12px; text-align: left; color: inherit; background: none;
+  border: 0; border-radius: 4px; }
+nav button:hover { background: #eef0f5; }
+nav button[aria-current=true] { color: #fff; background: var(--blue); }
+sub, sup { font-size: .72em; line-height: 0; }
+main { overflow-y: auto; padding: 24px 28px 48px; }
+main h2 { margin: 0; font-size: 28px; line-height: 1.2; }
+.about { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px;
+  margin: 6px 0 12px; color: var(--soft); font-size: 15px; }
+.link { padding: 2px 0; color: var(--blue); background: none; border: 0; text-decoration: underline;
+  text-underline-offset: 3px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+th { padding: 4px 8px; font-weight: 400; color: var(--soft); text-align: right; }
+td { padding: 5px 8px; text-align: right; border: 1px solid #fff; }
+section { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+section h3 { margin: 0; font-size: 20px; }
+.result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin-bottom: 10px; }
+.result b { font-size: 24px; line-height: 1.2; }
+.result span { color: var(--soft); font-size: 15px; }
+.circuit { width: fit-content; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+.circuit img { display: block; }
+.circuit p { margin: 0; padding: 60px 24px; color: var(--soft); overflow-wrap: anywhere; }
+.fit .circuit img { max-width: 100%; height: auto; }
+details { margin-top: 8px; }
+summary { width: max-content; cursor: pointer; color: var(--blue); }
+@media (max-width: 760px) {
+  body { display: block; height: auto; }
+  nav { max-height: 240px; border: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 20px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Three-qubit synthesis explorer</h1>
+  <form id="form" autocomplete="off">
+    <label>Seed <input id="seed" type="number" min="0" step="1" value="0" required></label>
+    <label><input id="fixed" type="checkbox" checked> Fixed seed</label>
+    <label><input id="fit" type="checkbox"> Fit circuits to page</label>
+    <button>Run</button>
+  </form>
+</header>
+<nav id="targets" aria-label="Target"></nav>
+<main>
+  <h2 id="title"></h2>
+  <div class="about"><span id="about"></span><button class="link" id="copy" type="button">Copy matrix as NumPy</button></div>
+  <div class="scroll" id="matrix"></div>
+  <section id="algorithm1"></section>
+  <section id="search"></section>
+  <section id="qcircuits"></section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const METHODS = { algorithm1: 'Algorithm 1', search: 'Search-based', qcircuits: 'Qcircuits' };
+const MISSING = 'Qcircuits is not part of this package. Restart with --compilers and the path of its '
+  + 'paper1_synthesis/compilers.py to see its circuit.';
+const SCALE = 0.72;  // of the size at which Qiskit draws, the same for all circuits
+let targets = [], current, matrix, withQcircuits, run = 0, abort;
+
+const ask = async (path, query, signal) => {
+  const reply = await fetch(path + '?' + new URLSearchParams(query), { signal });
+  return reply.json();
+};
+const escape = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// Four decimals; entries that vanish up to rounding errors, and integers, are written without decimals.
+const real = x => Math.abs(x - Math.round(x)) < 1e-12 ? String(Math.abs(Math.round(x))) : Math.abs(x).toFixed(4);
+function entry([re, im]) {
+  const a = real(re), b = real(im);
+  const left = a === '0' ? '' : (re < 0 ? '−' : '') + a;
+  if (b === '0') return left || '0';
+  return left + (im < 0 ? '−' : left && '+') + (b === '1' ? '' : b) + 'i';
+}
+function table(rows) {
+  const kets = rows.map((_, k) => k.toString(2).padStart(3, '0'));
+  const line = (row, k) => `<tr><th scope="row">${kets[k]}</th>` + row.map(z => {
+    const size = Math.min(1, Math.hypot(...z));
+    return `<td style="background:rgba(var(--tint),${(0.03 + 0.24 * size).toFixed(3)})">${entry(z)}</td>`;
+  }).join('') + '</tr>';
+  return `<table><thead><tr><th></th>${kets.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead>`
+    + `<tbody>${rows.map(line).join('')}</tbody></table>`;
+}
+const numpy = rows => 'np.array([\n' + rows.map(row => '    [' + row.map(([re, im]) =>
+  `${re}${im < 0 || Object.is(im, -0) ? '-' : '+'}${Math.abs(im)}j`).join(', ') + '],\n').join('') + '])';
+const power = x => {
+  if (x === 0) return '0';
+  const [m, e] = x.toExponential(1).split('e');
+  return `${m}×10<sup>${Number(e)}</sup>`.replace('-', '−');
+};
+const seconds = t => t < 0.1 ? `${(1000 * t).toFixed(1)} ms` : `${t.toFixed(2)} s`;
+
+function waiting(method, text) {
+  $(method).innerHTML = `<div class="result"><h3>${METHODS[method]}</h3></div>`
+    + `<div class="scroll circuit"><p>${escape(text)}</p></div>`;
+}
+function show(method, r) {
+  if (r.failure) return waiting(method, 'No circuit. ' + r.failure);
+  $(method).innerHTML = `<div class="result"><h3>${METHODS[method]}</h3><b>${r.cnots} CNOT${r.cnots === 1 ? '' : 's'}</b>`
+    + `<span>${seconds(r.seconds)}</span><span>largest entry error ${power(r.error)}</span>`
+    + (r.note ? `<span>${escape(r.note)}</span>` : '') + '</div>'
+    + `<div class="scroll circuit" tabindex="0" aria-label="Circuit of ${METHODS[method]}"></div>`
+    + `<details><summary>Matrix of this circuit</summary><div class="scroll">${table(r.matrix)}</div></details>`;
+  const image = new Image();
+  image.alt = `Circuit with ${r.cnots} CNOTs`;
+  image.onload = () => { image.style.width = SCALE * image.naturalWidth + 'px'; };
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.drawing);
+  $(method).querySelector('.circuit').append(image);
+}
+
+async function start() {
+  if (!$('fixed').checked) $('seed').value = crypto.getRandomValues(new Uint32Array(1))[0];
+  if (!$('form').reportValidity()) return;
+  abort?.abort();
+  abort = new AbortController();
+  const mine = ++run, signal = abort.signal, query = { target: current.name, seed: $('seed').value };
+  history.replaceState(null, '', '?' + new URLSearchParams(query));
+  for (const b of $('targets').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.name === current.name);
+  $('title').innerHTML = current.label;
+  $('about').textContent = 'Qubits a, b, c are q0, q1, q2, and a is the first tensor factor. '
+    + (current.drawn ? `Drawn with seed ${query.seed}.` : 'This target does not depend on the seed.');
+  for (const m in METHODS) waiting(m, m === 'qcircuits' && !withQcircuits ? MISSING : 'Running');
+  try {
+    matrix = (await ask('/target', query, signal)).matrix;
+    if (mine !== run) return;
+    $('matrix').innerHTML = table(matrix);
+    for (const method of ['algorithm1', ...(withQcircuits ? ['qcircuits'] : []), 'search']) {
+      const result = await ask('/synthesis', { ...query, method }, signal);
+      if (mine !== run) return;
+      show(method, result);
+    }
+  } catch (problem) {
+    if (problem.name === 'AbortError') return;
+    for (const m in METHODS) if ($(m).textContent.endsWith('Running')) waiting(m, 'The server does not answer. Is explorer.py still running?');
+  }
+}
+
+$('form').addEventListener('submit', event => { event.preventDefault(); start(); });
+$('fixed').addEventListener('change', () => { $('seed').readOnly = !$('fixed').checked; });
+$('fit').addEventListener('change', () => document.body.classList.toggle('fit', $('fit').checked));
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(numpy(matrix));
+  $('copy').textContent = 'Copied';
+  setTimeout(() => { $('copy').textContent = 'Copy matrix as NumPy'; }, 1500);
+});
+$('targets').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) { current = targets.find(t => t.name === button.dataset.name); start(); }
+});
+
+(async () => {
+  ({ targets, qcircuits: withQcircuits } = await ask('/targets', {}));
+  const list = drawn => targets.filter(t => t.drawn === drawn)
+    .map(t => `<button type="button" data-name="${escape(t.name)}">${t.label}</button>`).join('');
+  $('targets').innerHTML = `<h2>Drawn with the seed</h2>${list(true)}<h2>Fixed gates</h2>${list(false)}`;
+  const given = new URLSearchParams(location.search);
+  current = targets.find(t => t.name === given.get('target')) ?? targets[0];
+  if (/^\d+$/.test(given.get('seed') ?? '')) $('seed').value = given.get('seed');
+  start();
+})();
+}
+</script>
+</body>
+</html>

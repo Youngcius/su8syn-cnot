@@ -45,6 +45,12 @@ circuit.draw('mpl')
 
 ![](results/ccx.svg)
 
+To compare Algorithm 1, the search-based synthesis and [Qcircuits](https://github.com/heyitsshoz/Qcircuits) on a target and seed of your choice, open the interactive page:
+
+```bash
+python demo/explorer.py --compilers Qcircuits/paper1_synthesis/compilers.py    # without the option: no Qcircuits
+```
+
 
 
 ## Key Results

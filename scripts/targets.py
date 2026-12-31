@@ -122,6 +122,7 @@ def special(seed: int = 0) -> dict[str, np.ndarray]:
         "random diagonal": np.diag(np.exp(2j * np.pi * rng.random(8))),
         "random real orthogonal": orthogonal,
     }
-    for k in range(3):
+    for k in range(2):
         targets[f"random permutation {k + 1}"] = np.eye(8)[rng.permutation(8)]
+    targets["block-diagonal permutation"] = np.eye(8)[[1, 0, 2, 3, 6, 7, 4, 5]]
     return targets

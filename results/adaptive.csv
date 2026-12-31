@@ -217,7 +217,7 @@ special,random diagonal,,0,8,5.252646438159362e-15,0.2207
 special,random real orthogonal,,0,10,9.325881448026287e-15,0.39
 special,random permutation 1,,0,9,1.7141929826061955e-15,0.4908
 special,random permutation 2,,0,7,1.1093243695856887e-15,0.1582
-special,random permutation 3,,0,7,1.2957912339601295e-15,0.1997
+special,block-diagonal permutation,,0,5,7.389282633754213e-16,0.1188
 near,identity,0.01,0,14,2.4369530615387534e-15,8.3454
 near,identity,0.01,1,14,4.3211507059091435e-15,6.0167
 near,identity,0.01,2,14,2.6360751521819144e-15,6.4923

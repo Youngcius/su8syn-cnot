@@ -3617,7 +3617,7 @@ special,random diagonal,,0,6,controlled,6.206335383118183e-16,0.0103
 special,random real orthogonal,,0,16,Newton,1.1146431054288739e-14,0.0263
 special,random permutation 1,,0,16,Newton,1.7849881152972177e-15,0.0374
 special,random permutation 2,,0,16,Newton,2.2205027335487862e-15,0.0061
-special,random permutation 3,,0,16,Newton,4.345561955898737e-15,0.1121
+special,block-diagonal permutation,,0,5,controlled,7.582770646626365e-16,0.0076
 haar,,,0,16,Newton,1.8906416838689214e-15,0.0145
 haar,,,1,16,Newton,2.2293187796928597e-15,0.0262
 haar,,,2,16,Newton,3.655552614739779e-15,0.0172
