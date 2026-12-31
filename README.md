@@ -73,6 +73,7 @@ python demo/explorer.py --compilers Qcircuits/paper1_synthesis/compilers.py    #
 | Random diagonal | 6 |
 | Random SO(8) | 16 |
 | Random permutation | 16 |
+| Block-diagonal permutation | 5 |
 
 ### Universality and Classification of 14-CNOT patterns
 
