@@ -18,9 +18,6 @@ Qubit 0 is the first tensor factor. One qubit, the pivot ``p``, is singled out; 
 The total is 2 + 2 + 8 + 2 + 2 = 16. That a solution exists is a theorem for every ``U``, Toffoli and its neighbours
 included. Gates that are block diagonal in some frame of one qubit (Toffoli, CCZ, Fredkin, any gate controlled by one
 qubit) need step 3 only and take at most 8. Every circuit is checked against the target before it is returned.
-
-The reduction to the two conditions is due to Yu and Qian (OpenRSI Physics Commons, issue 3670); the
-first program with 8 CNOTs for ``diag(K0, K1)`` is Tahir's.
 """
 
 from __future__ import annotations

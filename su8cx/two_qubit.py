@@ -4,9 +4,6 @@ Every ``U`` in U(4) is ``e^{iφ} (a1 ⊗ a2) Can(x, y, z) (b1 ⊗ b2)`` with sin
 exp(-i (x XX + y YY + z ZZ))``, and coordinates in the Weyl chamber ``π/4 >= x >= y >= |z|``, ``z >= 0`` if ``x = π/4``.
 The gate takes three CNOTs, two if ``z = 0``, one if ``(x, y, z) = (π/4, 0, 0)``, and none if ``x = 0`` (Vatan and
 Williams, arXiv:quant-ph/0308006).
-
-Taken from the package CartanQ and shortened. Qiskit's ``TwoQubitBasisDecomposer`` is not used: by default it rounds a
-gate next to a special gate to that gate, with an infidelity of up to 1e-9.
 """
 
 from __future__ import annotations
