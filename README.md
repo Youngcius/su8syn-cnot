@@ -8,7 +8,7 @@ Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis wi
 
 This repository mainly contains
 
-- a **constructive algorithm** that synthesizes any three-qubit unitary with at most 16 CNOTs, without fitting circuit angles, and
+- a **constructive algorithm** that synthesizes any three-qubit unitary with at most 16 CNOTs, without fitting circuit parameters, and
 - **computer-checked certificates** for which patterns of 14 CNOTs are universal, i.e., reach every three-qubit unitary.
 
 
@@ -29,8 +29,8 @@ distance(circuit, target)           # largest entry error, up to a global phase
 | --- | --- | --- |
 | `synthesize16` | at most 16 | Constructive, the main algorithm of the paper; fewer CNOTs for structured gates, e.g., 6 for Toffoli |
 | `synthesize15` | at most 15 | Constructive variant; whether it covers every unitary is open |
-| `synthesize14` | 14 | Numerical fit of the angles on a universal pattern; `certify14` proves that an exact solution is nearby |
-| `adaptive_synthesize` | varies | Numerical search over CNOT placements, optionally restricted by a `coupling_map` |
+| `synthesize14` | 14 | Numerical fit of the parameters on a universal pattern; `certify14` proves that an exact solution is nearby |
+| `adaptive_synthesize` | varies | Search-based synthesis (approximate synthesis), searching over CNOT placements and optimizing parameters, optionally restricted by a `coupling_map` |
 
 Matrices are big-endian, i.e., qubit 0 is the first tensor factor. Reverse the qubits of a matrix that comes from Qiskit:
 
@@ -59,6 +59,7 @@ python demo/explorer.py --compilers Qcircuits/paper1_synthesis/compilers.py    #
 
 | Target | CNOTs |
 | :--- | ---: |
+| Random U(8) | 16 |
 | Identity | 0 |
 | Toffoli | 6 |
 | CCZ | 6 |
@@ -92,10 +93,6 @@ python scripts/taxonomy.py              # all 3^14 patterns: universal, not univ
 # Benchmarks, written to results/
 python scripts/benchmark16.py           # likewise benchmark15.py, benchmark14.py, benchmark_adaptive.py
 python scripts/compare_tahir.py --compilers PATH    # comparison with github.com/heyitsshoz/Qcircuits
-
-# Tables and figures of the paper
-python scripts/tables.py
-python scripts/figures.py
 ```
 
 See the docstring of each script for details.

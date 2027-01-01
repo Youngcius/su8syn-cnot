@@ -1,0 +1,8 @@
+status,reason,example,patterns,classes,line
+Universal,distinct,xyxyxyxyxyxyxy,24576,2080,2
+Universal,one,xxyxyxyxyxyxyx,159744,13344,26
+Universal,two,xxyyxyxyxyxyxy,362904,30285,110
+Not universal,triple,xxxyxyxyxyxyxy,3255993,271674,15164
+Not universal,three,xxyxxyxxyxyxyx,21696,1824,122
+Not universal,four,xxyxxyxyyxyyxy,960,84,14
+Open,open,xxyyxxyyxxyyxx,957096,80019,946

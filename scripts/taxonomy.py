@@ -7,11 +7,15 @@ A pattern is a word in the letters x, y, z for the pairs (0, 1), (1, 2), (0, 2).
 * open otherwise.
 
 A repetition is two CNOTs in a row on one pair. Patterns that differ by a qubit permutation or reversal are equivalent
-and form one class. Takes a few seconds. ``list_ranks.py`` cross-checks the exclusions against the Jacobian rank.
+and form one class. ``list_ranks.py`` cross-checks the exclusions against the Jacobian rank.
+
+Writes ``results/taxonomy.csv``: for each reason the numbers of patterns, of classes, and of patterns on a line, which
+use only the pairs x and y. Takes a few seconds.
 """
 
 from __future__ import annotations
 
+import csv
 import itertools
 import re
 from collections import Counter
@@ -25,14 +29,14 @@ TRIPLE = re.compile("xxx")
 THREE_DOUBLES = re.compile("xx[yz]xx[yz]xx")
 FOUR_DOUBLES = re.compile("xx[yz]xx(yxyy[xz]yy|(yz|yxy|yxz)xx[yz]xx)")
 
-ROWS = {  # key: condition, example
-    "distinct": (r"No two in a row on one pair, \Cref{thm:lists}", "xyxyxyxyxyxyxy"),
-    "one": (r"One repetition, \Cref{cor:repetition}", "xxyxyxyxyxyxyx"),
-    "two": (r"Two repetitions, by \Cref{eq:pairing}", "xxyyxyxyxyxyxy"),
-    "triple": (r"\Cref{prop:excluded}(i)", "xxxyxyxyxyxyxy"),
-    "three": (r"\Cref{prop:excluded}(ii)", "xxyxxyxxyxyxyx"),
-    "four": (r"\Cref{prop:excluded}(iii), but not (ii)", "xxyxxyxyyxyyxy"),
-    "open": ("None of the above", "xxyyxxyyxxyyxx"),
+EXAMPLES = {
+    "distinct": "xyxyxyxyxyxyxy",  # no two in a row on one pair
+    "one": "xxyxyxyxyxyxyx",  # one repetition
+    "two": "xxyyxyxyxyxyxy",  # two repetitions
+    "triple": "xxxyxyxyxyxyxy",  # contains TRIPLE
+    "three": "xxyxxyxxyxyxyx",  # contains THREE_DOUBLES
+    "four": "xxyxxyxyyxyyxy",  # contains FOUR_DOUBLES, but not THREE_DOUBLES
+    "open": "xxyyxxyyxxyyxx",  # none of the above
 }
 GROUPS = {"Universal": ("distinct", "one", "two"), "Not universal": ("triple", "three", "four"), "Open": ("open",)}
 
@@ -75,35 +79,21 @@ def count() -> tuple[Counter, Counter, Counter]:
             classes[kind] += 1
             line[kind] += sum("z" not in w for w in same)
     assert sum(lists.values()) == 3**14 and sum(line.values()) == 2**14
-    for kind, (_, example) in ROWS.items():
+    for kind, example in EXAMPLES.items():
         assert classify(example, proved) == kind, example
     return lists, classes, line
 
 
-def table(lists: Counter, classes: Counter, line: Counter) -> str:
-    def row(first: str, condition: str, example: str, kinds) -> str:
-        n = [sum(counter[k] for k in kinds) for counter in (lists, classes, line)]
-        share = f"{100 * n[0] / 3**14:.2f}"
-        numbers = f"{n[0]:,} & {share} & {n[1]:,} & {n[2]:,}".replace(",", "{,}")
-        return f"{first} & {condition} & {example} & {numbers} \\\\"
-
-    lines = [r"Status & Reason & Example & Patterns & Share (\%) & Classes & On a line \\"]
-    for status, kinds in GROUPS.items():
-        lines.append(r"\colrule")
-        for k in kinds:
-            condition, example = ROWS[k]
-            lines.append(row(status if k == kinds[0] else "", condition, rf"\texttt{{{example}}}", [k]))
-    lines += [r"\colrule", row("All patterns", "", "", list(ROWS))]
-    body = "\n".join(lines)
-    return f"\\begin{{ruledtabular}}\n\\begin{{tabular}}{{lllrrrr}}\n{body}\n\\end{{tabular}}\n\\end{{ruledtabular}}\n"
-
-
 if __name__ == "__main__":
     counts = count()
-    for kind in ROWS:
+    for kind in EXAMPLES:
         print(f"{kind:9}", *(f"{counter[kind]:>10,}" for counter in counts))
     for status, kinds in GROUPS.items():
         print(f"{status:14}", *(f"{sum(counter[k] for k in kinds):>10,}" for counter in counts))
-    path = ROOT / "manuscript" / "tables" / "taxonomy.tex"
-    path.write_text(table(*counts))
+    path = ROOT / "results" / "taxonomy.csv"
+    with open(path, "w", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(("status", "reason", "example", "patterns", "classes", "line"))
+        for status, kinds in GROUPS.items():
+            writer.writerows((status, k, EXAMPLES[k], *(counter[k] for counter in counts)) for k in kinds)
     print("wrote", path)
