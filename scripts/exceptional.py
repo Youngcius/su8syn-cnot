@@ -1,4 +1,4 @@
-"""Checks of the proof of Theorem 1 and of the bisection of Section II of the manuscript, for each pivot separately.
+"""Single-shot bisection and root-count flip checks for 16-CNOT synthesis, per pivot.
 
 For every target and pivot a random ``y`` is drawn and the indices of the four points of the curve ``det A = 0`` above
 ``y`` and above ``y^⊥`` are computed. If the former are ``N``, the latter must be ``3 - N``. Then the bisection runs

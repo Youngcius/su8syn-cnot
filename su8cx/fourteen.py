@@ -3,9 +3,9 @@
 The circuit is fixed: ``rz ry rz`` on every qubit, then 14 times a CNOT, on the qubits (1, 2) and
 (0, 1) in turns and controlled by qubit 1, with ``ry rz`` on its control and ``ry rx`` on its target
 behind it. These are 65 angles, ``W: R^65 -> SU(8)``. Any circuit with these CNOTs has this form up to
-a phase, and they reach every unitary up to a phase: Theorem 2 of the manuscript in ``manuscript/``, whose
-pattern ``(bc ab)^7`` this is with ``a, b, c`` the qubits 0, 1, 2; also Dong and Fan,
-doi:10.5281/zenodo.25332391. Those proofs give no angles. This is how they are found (Appendix C).
+a phase, and they reach every unitary up to a phase on the alternating pattern ``(bc, ab)^7`` (with ``a, b, c`` the
+qubits 0, 1, 2; see also Dong and Fan, doi:10.5281/zenodo.25332391). Because the topological universality proofs give
+no angles, this module finds and certifies them numerically.
 
 1. Search. ``g(x) = |W(x) - V|^2 / 8`` is minimized from random angles by damped Gauss-Newton steps
    with an Armijo condition. A start is given up after a number of steps that grows with the starts.

@@ -1,8 +1,4 @@
-"""The tables of the manuscript, from ``results/*.csv``, as LaTeX in ``manuscript/tables``.
-
-They are in the style of RevTeX: ``ruledtabular`` draws the double rules at the top and bottom, ``\\colrule`` the
-single ones, and the short rules under the group headings are ``\\cmidrule`` of booktabs.
-"""
+"""Generate the LaTeX tables from ``results/*.csv``."""
 
 from __future__ import annotations
 
@@ -154,10 +150,9 @@ def compare(sixteen: list[dict], tahir: list[dict]) -> str:
     pairs = [("Haar random", *([r for r in rows if r["kind"] == "haar"] for rows in (sixteen, seventeen)))]
     pairs.append((r"$\diag(\U(4),\U(4))$", *controlled))
     groups = [[f"{name} & {cells(ours)} & {cells(other)}" for name, ours, other in pairs]]
-    block = [r"\multicolumn{5}{l}{Structured gates of \Cref{tab:special}}"]
+    block = [r"\multicolumn{5}{l}{Selected structured gates of \Cref{tab:special}}"]
     exact = [[r for r in rows if r["kind"] == "special"] for rows in (sixteen, seventeen)]
     named = [(SPECIAL_LABELS[name], (name,)) for name in COMPARED]
-    named.append(("Random permutations 1, 2", ("random permutation 1", "random permutation 2")))
     for label, names in named:
         ours, other = ([r for r in rows if r["name"] in names] for rows in exact)
         block.append(rf"\quad {label} & {cells(ours)} & {cells(other)}")

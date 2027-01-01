@@ -1,10 +1,9 @@
 """Exact synthesis of three-qubit unitaries with CNOTs and single-qubit gates.
 
-``synthesize16`` is the constructive algorithm of Section II of the manuscript; ``synthesize14`` finds the angles of
-the fourteen-CNOT circuit of Theorem 2 numerically, and ``certify14`` proves that an exact solution is close by.
-``synthesize15`` is constructive as well and saves one CNOT over ``synthesize16``, but that it succeeds for every target
-is tested, not proved. ``adaptive_synthesize`` searches for the list of CNOTs as well and fits the angles numerically, so
-that the number of CNOTs depends on the target.
+``synthesize16`` is the constructive 16-CNOT algorithm; ``synthesize14`` finds the angles of the alternating 14-CNOT
+circuit numerically, and ``certify14`` proves that an exact solution is close by. ``synthesize15`` is a constructive
+15-CNOT variant whose universality is tested empirically rather than proved. ``adaptive_synthesize`` searches over CNOT
+patterns and fits the angles numerically, adapting the CNOT count to the target.
 """
 
 from .adaptive import synthesize as adaptive_synthesize

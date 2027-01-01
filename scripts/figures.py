@@ -1,5 +1,5 @@
-"""The figures of the manuscript that are plots: ``runtime.pdf``, the distribution of running times on Haar-random
-targets (from ``results``), and ``roots.pdf``, the roots of the cubic of Section II on the way from ``y`` to ``y^⊥``."""
+"""Generate the plot figures: ``runtime.pdf`` (Haar-random runtime distributions from ``results``) and ``roots.pdf``
+(root moduli and interior root count of the singular-block cubic along the arc from ``y`` to ``y^⊥``)."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def runtime() -> None:
     for name, label, color in curves:
         times = _times(name)
         axes.step(times, np.arange(1, len(times) + 1) / len(times), where="post", color=color, lw=1.1,
-                  label=f"{label}, {len(times)} targets")  # fmt: skip
+                  label=f"{label} ({len(times)} targets)")  # fmt: skip
     axes.set_xscale("log")
     axes.set_xlabel("Time per target (s), one core")
     axes.set_ylabel("Fraction of targets")

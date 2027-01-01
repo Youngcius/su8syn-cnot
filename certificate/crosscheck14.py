@@ -1,19 +1,16 @@
-"""A second computation of the mod-two degree of Theorem 2, with exact matrices for the endpoints and sheets.
+"""Independent computation of the mod-two degree for the alternating 14-CNOT pattern, using exact matrices.
 
-Appendix B of the manuscript. ``verify14.py`` decides by a parity whether a fixed path returns to the chosen lift;
-here the lift is read off matrices instead. Each reachable triple of transported local Pauli lines keeps the first
-product ``V_S`` that reached it, ``V_S° = I``. A transition multiplies by ``I + i P_x P_y`` on the left, without the
-factor ``1/sqrt(2)``, so that all entries stay Gaussian integers; they are below ``2^14`` in size and therefore exact
-in double precision, which the program checks after every product. For a transition ``W`` from ``V_S`` to ``S'``,
-``V_S'^† W`` is a positive multiple of ``ζ h`` with ``h`` local and ``ζ^8 = 1`` (Lemma 5). A nonzero Pauli
-coefficient ``z`` of it lies on a coordinate axis exactly when ``ζ^4 = 1``, the same sheet; otherwise
-``|Re z| = |Im z| > 0``.
+Whereas ``verify14.py`` decides by a parity rule whether a fixed path returns to the chosen lift, here the lift is read
+off exact matrices instead. Each reachable triple of transported local Pauli lines keeps the first product ``V_S`` that
+reached it, ``V_S° = I``. A transition multiplies by ``I + i P_x P_y`` on the left, without the factor ``1/sqrt(2)``,
+so that all entries stay Gaussian integers; they are below ``2^14`` in size and therefore exact in double precision,
+which the program checks after every product. For a transition ``W`` from ``V_S`` to ``S'``, ``V_S'^† W`` is a positive
+multiple of ``ζ h`` with ``h`` local and ``ζ^8 = 1``. A nonzero Pauli coefficient ``z`` of it lies on a coordinate axis
+exactly when ``ζ^4 = 1``, the same sheet; otherwise ``|Re z| = |Im z| > 0``.
 
-The field is GF(256) with ``t^8 + t^4 + t^3 + t^2 + 1``, another than in ``verify14.py``, with the same six
-basis values ``1, t, ..., t^5``. The degree is read at every fixed point of both sheets: Lemma 7 gives the same
-value at each, and it must be 1. Two variations of the circuit serve as controls and must give 0. Each has three
-CNOTs in a row on one pair, which with the gates between them make only a two-qubit unitary: 9 dimensions modulo
-local gates against the 12 of those steps, so the image has dimension below 54 and the degree is 0.
+The field is GF(256) with ``t^8 + t^4 + t^3 + t^2 + 1``, different from ``verify14.py``, with the same six basis values
+``1, t, ..., t^5``. The degree is evaluated at every fixed point of both sheets (where it must be 1), and two
+rank-deficient control patterns with three CNOTs in a row on one pair must give 0.
 
 Python 3 with numpy; about half a minute.
 """
@@ -69,8 +66,8 @@ def lines(g: np.ndarray) -> tuple:
 def degree(layout, cuts, every=False):
     """``e F_14`` at the origin, or at every fixed point of both sheets, as a set; also ``e(o)`` and ``F_14(S°, 0)``.
 
-    ``layout`` lists the wire pairs in the order of the construction (matrix order); ``cuts[step] = (wire, labels)``
-    restricts the choice on that wire to the two labels, as the plane restrictions of Section III.
+    ``layout`` lists the wire pairs in reverse chronological (matrix) order; ``cuts[step] = (wire, labels)`` restricts
+    the choice on that wire to the given two-dimensional plane.
     """
     representative, table, moves = {LOCAL: np.eye(8, dtype=complex)}, {(LOCAL, 0): 1}, {}
     for step, (i, k) in enumerate(layout):

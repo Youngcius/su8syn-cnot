@@ -1,4 +1,4 @@
-"""Which lists of fourteen CNOTs reach every three-qubit unitary? The last part of Section III of the manuscript.
+"""Mod-two cohomology universality test for 14-CNOT patterns without three CNOTs in a row on one pair.
 
 A list says on which pair of qubits each CNOT acts; single-qubit gates between them are free. The circuits of a list
 are the image of a tower ``X`` of dimension 56 under a map ``f`` to a manifold ``Q`` of dimension 54, as in
@@ -13,11 +13,10 @@ in the field with 64 elements, where it is 0 or 1. This program computes all 406
 have three CNOTs in a row on one pair (those that do reach only a set of measure zero). A list is split into two
 halves of seven, the sums over both halves are vectors over the states, and the numbers are their products.
 
-Writes ``results/lists14.txt``: one representative, under permutations of the qubits and reversal, of the lists for
-which some number is 1. The letters x, y, z are the pairs (0, 1), (1, 2), (0, 2). Needs NumPy. Corollary 1 rests on this
-program; for the lists of Theorem 3 alone, ``nonrepeating14.py`` is shorter. The program uses one bit of each number,
-which decides between 0 and 1. With ``--check`` it also confirms that all numbers are 0 or 1, as they must be, which
-takes about four minutes more.
+Writes ``results/lists14.txt``: one representative, under qubit permutations and reversal, of each pattern for which
+some pairing is 1. The letters x, y, z are the pairs (0, 1), (1, 2), (0, 2). Needs NumPy. For non-repeating patterns
+alone, ``nonrepeating14.py`` is shorter. The program uses one bit of each number, which decides between 0 and 1. With
+``--check`` it also confirms that all numbers are 0 or 1, as they must be, which takes about four minutes more.
 """
 
 from __future__ import annotations

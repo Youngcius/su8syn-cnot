@@ -1,9 +1,9 @@
-"""Rank of the derivative of each list of fourteen CNOTs at random angles; the counts in Section III.
+"""Rank of the derivative of each 14-CNOT pattern at random angles.
 
 Rank 63 is needed to reach a set of positive measure. The derivative is evaluated in double precision at one random
-point, the same for all lists. Lists with three CNOTs in a row on one pair are left out, since they have at most 62
-parameters. Checks that the rank is below 63 for exactly the lists that Proposition 4 excludes, see ``taxonomy.py``, and
-that the lists proved universal by ``certificate/lists14.py`` have full rank. Takes about half a minute.
+point, the same for all patterns. Patterns with three CNOTs in a row on one pair are left out, since they have at most
+62 parameters. Checks that the rank is below 63 for exactly the excluded patterns in ``taxonomy.py``, and that all
+patterns proved universal by ``certificate/lists14.py`` have full rank. Takes about half a minute.
 """
 
 import os
@@ -73,7 +73,7 @@ def main():
     low = [w for w in classes if found[w][0] < 63]
     proved = set((ROOT / "results" / "lists14.txt").read_text().split())
     assert proved <= set(full), "a list proved universal has a low rank"
-    assert low == [w for w in classes if excluded(w)], "Proposition 4 and the ranks differ"
+    assert low == [w for w in classes if excluded(w)], "excluded patterns and deficient ranks differ"
     assert all(w in proved for w in classes if all(a != b for a, b in zip(w, w[1:])))
 
     def count(group):

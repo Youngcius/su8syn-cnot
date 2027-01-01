@@ -1,11 +1,11 @@
-"""An interactive page that synthesizes a target of Table 2, or a Haar-random one, with three methods side by side.
+"""An interactive page that synthesizes a structured or Haar-random target with three methods side by side.
 
     python demo/explorer.py --compilers PATH
 
-``PATH`` is ``paper1_synthesis/compilers.py`` of github.com/heyitsshoz/Qcircuits; without it, the page shows Algorithm 1
-and the search-based synthesis only. The page runs the methods anew for every choice of target and seed. One seed draws
-the target and is passed on to the methods, so seed 0 gives the targets of Table 2. The server listens on this computer
-only.
+``PATH`` is ``paper1_synthesis/compilers.py`` of github.com/heyitsshoz/Qcircuits; without it, the page shows the
+16-CNOT constructive method and the search-based synthesis only. The page runs the methods anew for every choice of
+target and seed. One seed draws the target and is passed on to the methods, so seed 0 reproduces the default structured
+targets. The server listens on this computer only.
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def drawing(circuit: QuantumCircuit) -> str:
 
 def synthesis(method: str, name: str, seed: int, path: Path | None) -> dict:
     unitary = target(name, seed)
-    mode = "Mux_Exact_8" if name == BLOCKS else "Exact_17_zopt"  # as in Table 4
+    mode = "Mux_Exact_8" if name == BLOCKS else "Exact_17_zopt"
     run = {
         "algorithm1": lambda: synthesize16(unitary, seed=seed),
         "search": lambda: adaptive_synthesize(unitary, seed=seed),

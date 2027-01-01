@@ -115,7 +115,7 @@ def _curve_cases():
 
 
 def test_index_above_orthogonal_rows():
-    """The step ``N -> 3 - N`` in the proof of Theorem 1, and the identity of the two cubics behind it."""
+    """The root-count flip ``N -> 3 - N`` and the reciprocal identity of the two cubics."""
     rng = np.random.default_rng(0)
     for target in _curve_cases():
         y, root = sixteen._random(rng), np.sqrt(np.linalg.det(target))
@@ -140,7 +140,7 @@ def test_one_bisection_is_enough():
 
 
 def test_eight_for_block_diagonal_gates():
-    """Proposition 1: the four factors, and their CNOT counts."""
+    """Closed-form 8-CNOT block-diagonal decomposition: four factors and their CNOT counts."""
     pauli = np.kron(np.diag([1, -1]), np.eye(2))
     rng = np.random.default_rng(2)
     for _ in range(20):
@@ -193,7 +193,7 @@ def test_fourteen_with_certificate(seed):
 
 
 def test_no_regular_frames_for_the_kind_of_toffoli():
-    """Proposition 5 on random frames, where ``A`` and ``B`` are invertible: the phase defects are never both small."""
+    """Invertible-block obstruction near Toffoli/Fredkin: the phase defects are never both small."""
     target = np.diag([1, 1, 1, -1, 1, 1, 1, 1]).astype(complex)
     rng = np.random.default_rng(0)
     for _ in range(2000):

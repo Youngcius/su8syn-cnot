@@ -1,10 +1,10 @@
-# Three-Qubit Unitary Synthesis with CNOTs
+# Three-Qubit Unitary Synthesis with CNOT Gates
 
 [![Python](https://img.shields.io/badge/python-3.10+-3776AB?logo=python&logoColor=FFD43B)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-green?logo=opensourceinitiative&logoColor=white&color=3DA639)](./LICENSE)  [![arXiv](https://img.shields.io/badge/arXiv-2612.49110-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.49110)
 
 
 
-Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates](https://arxiv.org/abs/2612.49110)*. <!-- TODO: link to arXiv -->
+Code and data for the paper *[On the Problem of Three-Qubit Unitary Synthesis with CNOT Gates](https://arxiv.org/abs/2612.49110)*.
 
 This repository mainly contains
 
@@ -86,7 +86,7 @@ python demo/explorer.py --compilers Qcircuits/paper1_synthesis/compilers.py    #
 # Certificates
 python certificate/verify14.py          # the alternating pattern is universal
 python certificate/nonrepeating14.py    # so is every pattern without two CNOTs in a row on one pair
-python certificate/lists14.py           # universality test for patterns with repeated pairs
+python certificate/lists14.py           # universality test for patterns with repeated pairs (--check also verifies that all pairings are 0 or 1)
 python scripts/taxonomy.py              # all 3^14 patterns: universal, not universal, or open
 
 # Benchmarks, written to results/

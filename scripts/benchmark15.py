@@ -1,4 +1,4 @@
-"""The fifteen-CNOT variant of Appendix E on the targets of ``benchmark16.py``.
+"""Benchmark of the 15-CNOT variant on the targets of ``benchmark16.py``.
 
 Writes ``results/fifteen.csv``. The defaults are those of the manuscript. About nine minutes with six processes.
 """

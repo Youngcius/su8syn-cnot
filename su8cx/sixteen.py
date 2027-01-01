@@ -1,7 +1,6 @@
 """Sixteen CNOTs for every three-qubit unitary, by linear algebra and the solution of two equations.
 
-Section II of the manuscript in ``manuscript/``. Qubit 0 is the first tensor factor. One qubit, the pivot ``p``, is
-singled out; ``b`` and ``c`` are the other two.
+Qubit 0 is the first tensor factor. One qubit, the pivot ``p``, is singled out; ``b`` and ``c`` are the other two.
 
 1. Frames. Single-qubit gates on the pivot at both ends turn ``U`` into ``U' = [[A, B], [C, D]]``. The cosine-sine
    decomposition ``U' = diag(L0, L1) M diag(R0, R1)`` gives ``V = L0 L1^†`` and ``W = R0^† R1``. Both must have a
@@ -116,8 +115,8 @@ def _sines(gate: np.ndarray) -> np.ndarray:
 
 def _twist(gate: np.ndarray, root: complex) -> tuple[float, float]:
     """``Im tr(T J T^t J) / 4`` for ``T = gate / √root``, ``root² = det`` and ``J = Y⊗Y``. It is zero if and only if the
-    gate takes two CNOTs (Shende, Bullock and Markov). As ``sin 2α sin 2β sin 2γ`` of the canonical parameters it stays
-    accurate where two of them are small. The second value is the least of the three sines."""
+    gate takes two CNOTs (Shende, Bullock and Markov). As the product of three sines it stays accurate where two of them
+    are small, unlike the trace. The second value is the least of the three sines."""
     sines = _sines(gate @ YY @ gate.T @ YY / root)
     return np.prod(sines), np.abs(sines).min()
 

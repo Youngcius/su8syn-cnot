@@ -1,15 +1,13 @@
-"""Classification of all lists of fourteen CNOTs; the counts at the end of Section 3 and the table in Appendix D.
+"""Classification of all 14-CNOT patterns into universal, excluded, and open.
 
-A list is a word in the letters x, y, z for the pairs (0, 1), (1, 2), (0, 2). It is
+A pattern is a word in the letters x, y, z for the pairs (0, 1), (1, 2), (0, 2). It is
 
 * proved universal if a representative is in ``results/lists14.txt``, written by ``certificate/lists14.py``,
-* proved not universal if it contains one of the sequences of Proposition 4, see ``excluded``,
+* proved not universal if it contains a parameter-deficient subword, see ``excluded``,
 * open otherwise.
 
-A repetition is two CNOTs in a row on one pair. Lists that differ by a permutation of the qubits or by reversal are
-equivalent and form one class. Writes
-``manuscript/tables/taxonomy.tex``. Takes a few seconds. ``list_ranks.py`` compares the second condition with the rank
-of the derivative.
+A repetition is two CNOTs in a row on one pair. Patterns that differ by a qubit permutation or reversal are equivalent
+and form one class. Takes a few seconds. ``list_ranks.py`` cross-checks the exclusions against the Jacobian rank.
 """
 
 from __future__ import annotations
@@ -22,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RELABEL = [str.maketrans("xyz", "".join(p)) for p in itertools.permutations("xyz")]
 
-# The sequences of Proposition 4 with one choice of the letters; the others follow by permutation and reversal.
+# Parameter-deficient subwords up to qubit permutation and reversal.
 TRIPLE = re.compile("xxx")
 THREE_DOUBLES = re.compile("xx[yz]xx[yz]xx")
 FOUR_DOUBLES = re.compile("xx[yz]xx(yxyy[xz]yy|(yz|yxy|yxz)xx[yz]xx)")
@@ -45,7 +43,7 @@ def images(word: str) -> set[str]:
 
 
 def excluded(word: str) -> str | None:
-    """The part of Proposition 4 that shows that the list is not universal, if there is one."""
+    """The parameter-deficiency exclusion rule matching ``word``, if any."""
     words = images(word)
     for name, pattern in (("triple", TRIPLE), ("three", THREE_DOUBLES), ("four", FOUR_DOUBLES)):
         if any(pattern.search(w) for w in words):
